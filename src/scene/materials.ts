@@ -9,7 +9,7 @@ float hash21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); r
 
 export function makeFacadeMaterial() {
   const m = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.82, metalness: 0.02 })
-  m.customProgramCacheKey = () => 'facade-v1'
+  m.customProgramCacheKey = () => 'facade-v2'
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = facadeUniforms.uNight
     sh.uniforms.uSky = facadeUniforms.uSky
@@ -26,19 +26,30 @@ export function makeFacadeMaterial() {
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 fn_ = normalize(vFN);
         float side_ = 1.0 - smoothstep(0.35, 0.65, abs(fn_.y));
-        float win_ = 0.0; float lit_ = 0.0;
+        float win_ = 0.0; float lit_ = 0.0; vec3 base_ = floor(diffuseColor.rgb * 40.0 + 0.5) / 40.0;   // per-building constant: quantised so interpolation jitter can't flip the hash per pixel
         if (side_ > 0.0) {
           vec3 td_ = normalize(vec3(-fn_.z, 0.0, fn_.x));
-          vec2 uv_ = vec2(dot(vFW, td_) / 2.5, vFW.y / 3.3);
+          // three facade modules, chosen per building from its instance colour: punched grid / ribbon bands / vertical strips
+          float mod_ = floor(hash21(vec2(base_.r * 91.0, base_.b * 57.0)) * 3.0);
+          float cw_ = mod_ < 0.5 ? 2.5 : (mod_ < 1.5 ? 5.0 : 2.1);
+          vec2 uv_ = vec2(dot(vFW, td_) / cw_, vFW.y / 3.3);
           vec2 cell_ = floor(uv_); vec2 f_ = fract(uv_);
           float ground_ = step(1.0, uv_.y);                       // ground floor stays solid (shopfront band)
-          win_ = step(0.16, f_.x) * step(f_.x, 0.84) * step(0.2, f_.y) * step(f_.y, 0.8) * ground_ * side_;
+          vec2 xr_ = mod_ < 0.5 ? vec2(0.16, 0.84) : (mod_ < 1.5 ? vec2(0.02, 0.98) : vec2(0.2, 0.8));
+          vec2 yr_ = mod_ < 0.5 ? vec2(0.2, 0.8) : (mod_ < 1.5 ? vec2(0.3, 0.72) : vec2(0.12, 0.9));
+          win_ = step(xr_.x, f_.x) * step(f_.x, xr_.y) * step(yr_.x, f_.y) * step(f_.y, yr_.y) * ground_ * side_;
           float id_ = hash21(cell_ + floor(vFW.xz * 0.37));
-          lit_ = step(0.68, id_) * win_;
+          float cluster_ = hash21(floor(vec2(dot(vFW, td_) / 11.0, vFW.y / 13.0)) + 7.0);   // warm windows come in clusters, not uniformly
+          // distance anti-aliasing: when a window cell shrinks below ~2 px, fade to its average coverage instead of shimmering
+          float aa_ = smoothstep(0.22, 0.6, max(fwidth(uv_.x), fwidth(uv_.y)));
+          float cov_ = (xr_.y - xr_.x) * (yr_.y - yr_.x) * ground_ * side_;
+          win_ = mix(win_, cov_, aa_);
+          lit_ = step(0.62, id_) * step(0.5, cluster_) * win_ * (1.0 - aa_);
           vec3 glass_ = mix(vec3(0.15, 0.22, 0.32), uSky * 0.85, smoothstep(4.0, 90.0, vFW.y) * 0.55);
           glass_ *= 0.9 + 0.2 * id_;
           diffuseColor.rgb = mix(diffuseColor.rgb, glass_, win_ * 0.93);
           diffuseColor.rgb *= 0.97 - 0.05 * f_.y * (1.0 - win_);   // subtle floor-slab shading
+          diffuseColor.rgb *= 1.0 - 0.14 * step(0.45, fn_.x) * step(0.5, hash21(vec2(base_.g * 77.0, 3.0)));   // some buildings get a darker corner face
         } else {
           diffuseColor.rgb *= 0.9;                                  // roofs a touch darker
         }

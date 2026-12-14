@@ -88,9 +88,9 @@ function Bridge() {
     return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 52, 0.5, 6, false)
   }), [])
   const hangers = useMemo(() => {
-    const l: InstItem[] = [], c = col(steel)
-    for (let z = ARCH_Z0 - 5; z > ARCH_Z1 + 4; z -= 5) {
-      const y = archY(z); if (y < 2) continue
+    const l: InstItem[] = [], c = col('#ece6d6')
+    for (let k = 1; k < 26; k++) {                                   // 25 hangers at an even 5.0 spacing
+      const z = ARCH_Z0 - k * 5, y = archY(z); if (y < 1.5) continue
       for (const s of [-1, 1]) l.push({ m: seg(new THREE.Vector3(BX + s * 6.6, 0.8, z), new THREE.Vector3(BX + s * archX(y), y, z), 0.09), c })
     }
     return l
@@ -103,10 +103,10 @@ function Bridge() {
   const deck = useMemo(() => {
     const l: InstItem[] = []
     l.push({ m: xf(BX, -0.75, ZC, 15.4, 1.3, 146), c: col('#e2ddd3') })     // deck slab
-    l.push({ m: xf(BX, -1.95, ZC, 12.6, 1.1, 146), c: col('#a9a399') })     // under-girder
+    l.push({ m: xf(BX, -1.95, ZC, 12.6, 1.1, 146), c: col('#7d776d') })     // under-girder (darker: reads as a shadowed underside)
     for (const s of [-1, 1]) {
       l.push({ m: xf(BX + s * 7.55, 0.45, ZC, 0.35, 1.2, 146), c: col('#f3efe7') })      // parapet / fascia
-      l.push({ m: xf(BX + s * 6.5, 1.05, ZC, 0.12, 0.1, 146), c: col('#dcd7cc') })      // hand rail
+      l.push({ m: xf(BX + s * 6.5, 1.05, ZC, 0.14, 0.12, 146), c: col('#8e8a82') })      // hand rail (darker for contrast)
     }
     for (const z of [-395, -425, -455]) for (const s of [-1, 1]) l.push({ m: xf(BX + s * 4.4, (WATER_Y - 0.6 - 2.5) / 2, z, 2.1, 6.2 + Math.abs(WATER_Y) - 8.6, 7.5), c: col('#d3cdc2') })
     for (const z of [-395, -425, -455]) l.push({ m: xf(BX, -2.9, z, 12.4, 0.9, 5.2), c: col('#c6c0b4') })   // pier caps
@@ -115,7 +115,7 @@ function Bridge() {
   const box = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
   const cyl = useMemo(() => new THREE.CylinderGeometry(1, 1, 1, 6), [])
   const m = mat(steel, { rough: 0.55, metal: 0.1 })
-  const warm = mat('#fff1d0', { emissive: '#ffcf8a', ei: 0.5, rough: 0.6 })
+  const warm = mat('#e9e2d0', { emissive: '#d9c79c', ei: 0.18, rough: 0.7 })
   return (
     <>
       {ribs.map((g, i) => <mesh key={i} geometry={g} material={m} castShadow />)}

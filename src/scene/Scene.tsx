@@ -18,7 +18,7 @@ export default function Scene() {
       shadows
       dpr={QUALITY.dpr}
       camera={{ fov: 52, near: 0.1, far: 1500, position: [0, 4, 8] }}
-      gl={{ antialias: QUALITY.antialias, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
+      gl={{ antialias: QUALITY.antialias, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       onCreated={() => setReady()}
     >
       <fog attach="fog" args={['#f1d8bc', 35, QUALITY.fogFar]} />
@@ -27,7 +27,7 @@ export default function Scene() {
       <hemisphereLight args={['#cfe0f5', '#c7a57c', 0.8]} />
       <directionalLight ref={sun} intensity={2.7} color={SUN_COLOR} castShadow shadow-mapSize={[QUALITY.shadowMap, QUALITY.shadowMap]} shadow-bias={-0.0004} shadow-normalBias={0.04}
         shadow-camera-left={-50} shadow-camera-right={50} shadow-camera-top={50} shadow-camera-bottom={-50} shadow-camera-near={1} shadow-camera-far={220} />
-      <directionalLight position={[40, 30, 90]} intensity={0.55} color="#b9cfee" />
+      <directionalLight position={[30, 26, 90]} intensity={0.75} color="#ffe0bd" />
       <Suspense fallback={null}><World /><Rider /></Suspense>
       <Rig sun={sun} />
     </Canvas>

@@ -21,8 +21,8 @@ void main(){
   float t = pow(smoothstep(0.0, 0.8, max(h, 0.0)), 0.7);
   vec3 col = mix(uHorizon, uTop, t);
   float sd = max(dot(d, uSun), 0.0);
-  col = mix(col, uSunColor, pow(sd, 6.0) * 0.28);                    // broad warm glow
-  col += uSunColor * (pow(sd, 90.0) * 0.55 + smoothstep(0.9988, 0.9996, sd) * 1.6);   // halo + disc
+  col = mix(col, uSunColor, pow(sd, 6.0) * 0.24);                    // broad warm glow
+  col += uSunColor * (pow(sd, 90.0) * 0.46 + smoothstep(0.9988, 0.9996, sd) * 1.35);   // halo + disc
   col = mix(col, uHorizon * 1.04, exp(-abs(h) * 7.0) * 0.55);       // horizon haze band
   if (h < 0.0) col = mix(col, uHorizon * 0.96, smoothstep(0.0, -0.3, h));
   gl_FragColor = vec4(col, 1.0);

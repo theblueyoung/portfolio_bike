@@ -107,6 +107,7 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
     pc.fov = s.fov; pc.updateProjectionMatrix()
 
     // ---------- environment
+    gl.toneMappingExposure = 1.15 + 0.25 * Math.max(0, m) // intro face shot: a touch brighter so face/glasses/bag read
     const fog = scene.fog as THREE.Fog
     fog.color.copy(env.fog); fog.near = 35; fog.far = env.fogFar
     skyUniforms.uTop.value.copy(env.skyTop); skyUniforms.uHorizon.value.copy(env.sky)
