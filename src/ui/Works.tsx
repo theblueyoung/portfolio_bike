@@ -14,15 +14,15 @@ export default function Works() {
   const [cat, setCat] = useState('all')
   const list = useMemo(publishedProjects, [])
   const cats = useMemo(() => [...new Set(list.map((p) => p.category))], [list])
-  if (!hash.startsWith('#/works')) return null
-  const id = hash.split('/')[2]
+  if (!hash.startsWith('#works')) return null
+  const id = hash.slice('#works-'.length)
   const project = list.find((p) => p.id === id)
   const L = (p: typeof list[number]): Localized => p.content[lang] ?? p.content.en
 
   return (
     <div className="works" role="dialog" aria-modal="true">
       <div className="works-top">
-        {project ? <button className="ghost" onClick={() => go('#/works')}>← {t('back')}</button> : <h2>{t('works')}</h2>}
+        {project ? <button className="ghost" onClick={() => go('#works')}>← {t('back')}</button> : <h2>{t('works')}</h2>}
         <button className="ghost" onClick={clearHash}>{t('close')} ✕</button>
       </div>
       {!project ? (
@@ -32,7 +32,7 @@ export default function Works() {
           </div>
           <div className="grid">
             {list.filter((p) => cat === 'all' || p.category === cat).map((p) => (
-              <button key={p.id} className="card" onClick={() => go(`#/works/${p.id}`)}>
+              <button key={p.id} className="card" onClick={() => go(`#works-${p.id}`)}>
                 <img src={asset(p.cover)} alt="" />
                 <span className="eyebrow">{p.category}</span>
                 <strong>{L(p).title}</strong>

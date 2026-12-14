@@ -13,7 +13,7 @@ const Scene = lazy(() => import('./scene/Scene'))
 
 export default function App() {
   const started = useUi((u) => u.started)
-  const worksOpen = useHash().startsWith('#/works')
+  const worksOpen = useHash().startsWith('#works')
   useInput(started && !worksOpen)
   return (
     <ErrorBoundary>

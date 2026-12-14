@@ -25,7 +25,7 @@ export default function Hud() {
         <p>{t(`chapters:${c.id}.line`)}</p>
       </div>
       <div className="hud-actions">
-        <button className="ghost" onClick={() => go('#/works')}>{t('ui:works')}</button>
+        <button className="ghost" onClick={() => go('#works')}>{t('ui:works')}</button>
         <button className="ghost" onClick={skip}>{t('ui:skip')}</button>
       </div>
       {!scrolled && <div className="hint">{t('ui:scrollHint')}</div>}

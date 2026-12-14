@@ -71,4 +71,4 @@ README.md(소개/실행), docs/PROGRESS.md(일정·진행), docs/TODO.md(작업 
 - `src/scene/` R3F 씬 (path 곡선, World 인스턴싱, Rider, Rig=스크롤 스무딩+카메라), `src/ui/` DOM UI, `src/store/journey.ts` (프레임 상태는 plain object, UI 상태는 zustand), `src/data/chapters.ts`, `src/data/projects.ts`.
 - 스크롤은 GSAP ScrollTrigger 대신 **가상 스크롤**(휠/터치/키 → `journey.target`, 지수 감쇠)로 구현. 이유: 페이지 스크롤이 필요 없고 역방향·자연 정지·Skip 구현이 단순. GSAP은 연출 트윈(인트로 카메라 등)에 사용.
 - 3D 안 텍스트는 우선 drei `Html` 오버레이(i18n 구독). 한글 폰트 용량 이슈 회피.
-- Selected Works는 `src/data/projects.ts`만 수정(추가/삭제/순서/공개여부/카테고리/태그/갤러리/링크/EN·KO). 상세는 해시 라우트 `#/works/<id>`. 관리자 페이지·DB 만들지 않음. 작업물 목록은 미확정.
+- Selected Works는 `src/data/projects.ts`만 수정(추가/삭제/순서/공개여부/카테고리/태그/갤러리/링크/EN·KO). 상세는 해시 라우트 `#works-<id> (iframe 미리보기 제약상 #/ 경로 미사용)`. 관리자 페이지·DB 만들지 않음. 작업물 목록은 미확정.
