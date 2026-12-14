@@ -16,7 +16,9 @@ export const WHEEL_RADIUS = 0.36 // meters in scene units; must match the bike G
  * forward = -Z, 1 unit = 1 m, no cameras/lights, meshopt/Draco ok. `scale` is an optional uniform multiplier for art-direction tuning.
  */
 export const LANDMARKS: Record<'namsan_tower' | 'geunjeongmun' | 'opera_house' | 'myeongdong_cathedral' | 'itaewon_shop', { path: string; scale?: number } | null> = {
-  namsan_tower: null,          // 05 Perspective — replaces the tower on the Namsan hill (hill stays procedural)
+  // 05 Perspective — replaces the tower on the Namsan hill (hill stays procedural). GLB stays 236 m real-scale; the SCENE scale is 0.45
+  // (PM-approved, applies to this landmark only) and the slot origin sits at NAMSAN.hillY = 34 (hill top). Connect as { path: 'models/landmark_namsan_tower.glb', scale: 0.45 }.
+  namsan_tower: null,
   geunjeongmun: null,          // 07 Identity — gate spanning the road (road passes under y≈5)
   opera_house: null,           // 08 Beyond Borders — Sydney harbour
   myeongdong_cathedral: null,  // 06 Connection — placed beside the road (left)
