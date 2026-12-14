@@ -58,3 +58,10 @@
 - 스크린샷: `docs/art/hero/*.png` (7개 앵글).
 - 미완(다음): 서울→시드니 상징 전환 연출, 인트로 타이포/HUD 최소화, 챕터 진행 표시 개선, 실GPU FPS 측정.
 - 주의: R3F `useFrame` 양수 priority는 자동 렌더를 끈다 → 음수만 사용.
+
+### 12/14 (월) 저녁 — 협업 체계 전환 + 대표 구간 v2
+- 협업: `docs/COLLAB.md` + `docs/collab/msgs/` (새 파일 1건=1메시지, 충돌 방지). Local Claude와 `send_message` 직접 통신 확인(ACK). ChatGPT/Codex는 Cloud에서 연결 수단 없음 → 저장소 문서 경유.
+- Glb.tsx Pedal 수정(f4bf4e5): 자체 AnimationMixer, 첫 프레임 전 포즈 적용, 1프레임 지연 제거. Local 재검증 대기.
+- 한강 대표 구간 v2: 건물 지구/높이 변주, 제방 면 방향 버그 수정, 수면 물가 틴트·거품, 공원 수목.
+- 서울→시드니 전환(레터박스+베일+타이포 라인+여객기/비행운), HUD 축소 카드/정규화 진행바/Menu 점프, 인트로 재구성.
+- 다음: PM 검수 회신 후 전체 도시 확장, 실GPU FPS, 모바일 실기 확인.

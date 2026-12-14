@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
 import World from './World'
 import Sky from './Sky'
+import Jet from './Jet'
 import { SUN_COLOR } from './materials'
 import Rider from './rider/Rider'
 import Rig from './Rig'
@@ -22,6 +23,7 @@ export default function Scene() {
     >
       <fog attach="fog" args={['#f1d8bc', 35, QUALITY.fogFar]} />
       <Sky />
+      <Jet />
       <hemisphereLight args={['#cfe0f5', '#c7a57c', 0.8]} />
       <directionalLight ref={sun} intensity={2.7} color={SUN_COLOR} castShadow shadow-mapSize={[QUALITY.shadowMap, QUALITY.shadowMap]} shadow-bias={-0.0004} shadow-normalBias={0.04}
         shadow-camera-left={-50} shadow-camera-right={50} shadow-camera-top={50} shadow-camera-bottom={-50} shadow-camera-near={1} shadow-camera-far={220} />

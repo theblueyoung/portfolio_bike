@@ -4,6 +4,7 @@ import { useInput } from './hooks/useInput'
 import { useHash } from './hooks/useHash'
 import Intro from './ui/Intro'
 import Hud from './ui/Hud'
+import Transition from './ui/Transition'
 import LangToggle from './ui/LangToggle'
 import Works from './ui/Works'
 import Sections, { isOverlayHash } from './ui/Sections'
@@ -19,7 +20,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div className="stage"><Suspense fallback={null}><Scene /></Suspense></div>
-      {!started ? <Intro /> : <Hud />}
+      {!started ? <Intro /> : <><Transition /><Hud /></>}
       <LangToggle />
       <Works />
       <Sections />

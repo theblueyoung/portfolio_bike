@@ -21,33 +21,52 @@ function slope(z0: number, z1: number, y0: number, y1: number, width = 5000) {
   const g = new THREE.BufferGeometry()
   const hw = width / 2
   g.setAttribute('position', new THREE.Float32BufferAttribute([-hw, y0, z0, hw, y0, z0, -hw, y1, z1, hw, y1, z1], 3))
-  g.setIndex(z1 < z0 ? [0, 2, 1, 1, 2, 3] : [0, 1, 2, 1, 3, 2]); g.computeVertexNormals(); return g
+  g.setIndex(z1 < z0 ? [0, 1, 2, 1, 3, 2] : [0, 2, 1, 1, 2, 3]); g.computeVertexNormals(); return g
 }
 
 // ---------- skyline
+/** Low-frequency "district" field: 0 = low-rise / park gap, 1 = dense tower cluster. Keeps the skyline from reading as a uniform wall. */
+const district = (x: number, seed: number) => {
+  const v = 0.5 + 0.5 * Math.sin(x * 0.0105 + seed) * Math.sin(x * 0.0041 + seed * 2.1) + 0.22 * Math.sin(x * 0.027 + seed * 3.7)
+  return Math.min(1, Math.max(0, v))
+}
 function skyline() {
   const r = rng(11)
-  const palette = ['#a8b3c1', '#c6c1b6', '#8c9ab0', '#d6d0c2', '#7d8ba0', '#b6bdc8', '#cdbfae'].map(col)
+  const palette = ['#a8b3c1', '#c6c1b6', '#8c9ab0', '#d6d0c2', '#7d8ba0', '#b6bdc8', '#cdbfae', '#5f7389', '#b79f8c', '#e2dccf'].map(col)
   const items: InstItem[] = []
   const add = (x: number, z: number, w: number, h: number, d: number, c: THREE.Color) => items.push({ m: xf(x, h / 2, z, w, h, d), c })
-  const row = (zBase: number, dirZ: number, rows: number, hMin: number, hSpan: number, towerP: number, towerH: [number, number], clear: (x: number, z: number) => boolean) => {
+  const row = (zBase: number, dirZ: number, rows: number, hMin: number, hSpan: number, towerP: number, towerH: [number, number], clear: (x: number, z: number) => boolean, seed: number) => {
     for (let rr = 0; rr < rows; rr++) {
-      const z0 = zBase + dirZ * rr * 44
+      const z0 = zBase + dirZ * (rr * 46 + r() * 8)
       for (let x = -1150; x < 1150; ) {
-        const w = 10 + r() * 14, d = 12 + r() * 16
-        const z = z0 + dirZ * r() * 14
-        const tower = r() < towerP * (rr < 2 ? 0.5 : 1.3)
-        const h = tower ? towerH[0] + r() * (towerH[1] - towerH[0]) : hMin + r() * hSpan * (0.6 + rr * 0.1)
-        if (!clear(x, z)) add(x + w / 2, z, w, h, d, palette[Math.floor(r() * palette.length)])
-        x += w + 1.5 + r() * 5
+        const f = district(x, seed + rr * 0.7)
+        const w = 9 + r() * 15 + f * 6, d = 12 + r() * 18
+        const z = z0 + dirZ * r() * 16
+        const gap = f < 0.16 && r() < 0.7                                                 // plazas / parks between districts
+        const tower = r() < towerP * (0.25 + f * 1.9) * (rr < 2 ? 0.4 : 1.2)
+        const base = (hMin + r() * hSpan * (0.35 + f)) * (1 + rr * 0.14)
+        if (!gap && !clear(x, z)) {
+          const c = palette[Math.floor(r() * palette.length)]
+          if (tower) {
+            const H = towerH[0] + r() * (towerH[1] - towerH[0]) * (0.5 + f)
+            const kind = r()
+            if (kind < 0.55) { add(x + w / 2, z, w * 0.9, H, d * 0.9, c) }
+            else {                                                                         // setback tower: podium + shaft + crown
+              add(x + w / 2, z, w * 1.25, H * 0.28, d * 1.2, c)
+              add(x + w / 2, z, w * 0.85, H * 0.78, d * 0.8, c)
+              items.push({ m: xf(x + w / 2, H * 0.78 + (H * 0.22) / 2, z, w * 0.5, H * 0.22, d * 0.5), c })
+            }
+          } else add(x + w / 2, z, w, base, d, c)
+        }
+        x += w + (gap ? 10 + r() * 18 : 1.5 + r() * 5)
       }
     }
   }
-  // north bank (ahead): mid-rise city of Seoul with a few towers
-  row(ZN - 34, -1, 7, 12, 30, 0.06, [60, 120], (x) => Math.abs(x - BX) < 34 || (x > -150 && x < 120 && false))
-  // south bank (behind): Gangnam — denser, taller
-  row(ZS + 34, +1, 7, 20, 40, 0.1, [80, 170], (x, z) => Math.abs(x - BX) < 64 && z > -380)
-  // Lotte-World-Tower-like tapered landmark (south bank, to the right when looking back / left-behind from the bridge)
+  // north bank (ahead): mid-rise Seoul with clustered towers
+  row(ZN - 44, -1, 8, 10, 26, 0.07, [55, 125], (x) => Math.abs(x - BX) < 34, 0.6)
+  // south bank (behind): Gangnam — denser, taller, different district phase
+  row(ZS + 44, +1, 8, 16, 34, 0.11, [75, 175], (x, z) => Math.abs(x - BX) < 64 && z > -380, 2.4)
+  // Lotte-World-Tower-like tapered landmark
   const lotte: InstItem[] = []
   const lc = col('#cfd6df')
   for (let i = 0; i < 9; i++) { const w = 24 - i * 2.4, h = 20; lotte.push({ m: xf(190, 20 * i + h / 2, ZS + 150, w, h, w, 0.2), c: lc }) }
@@ -112,6 +131,8 @@ function Banks() {
   const geos = useMemo(() => ({
     south: slope(ZS, ZS - 15, -0.02, WATER_Y),
     north: slope(ZN, ZN + 15, -0.02, WATER_Y),
+    parkS: slope(ZS + 4, ZS + 40, 0.03, 0.03),
+    parkN: slope(ZN - 4, ZN - 40, 0.03, 0.03),
   }), [])
   const stuff = useMemo(() => {
     const r = rng(5), trees: InstItem[] = [], trunks: InstItem[] = [], walk: InstItem[] = [], poles: InstItem[] = []
@@ -124,6 +145,16 @@ function Banks() {
         trunks.push({ m: xf(x, 0.7 * s, z + side * (r() * 3), s, s, s), c: col('#6e5640') })
         trees.push({ m: xf(x, 2.5 * s, z + side * (r() * 3), s * 1.15, s * 1.2, s * 1.15, r() * 3), c: greens[Math.floor(r() * greens.length)] })
       }
+      // riverside park: tree clumps of varied size inland from the promenade (fills the flat band between bank and city)
+      for (let k = 0; k < 110; k++) {
+        const cx = -560 + r() * 1120; if (Math.abs(cx - BX) < 30) continue
+        const n = 2 + Math.floor(r() * 4)
+        for (let q = 0; q < n; q++) {
+          const x = cx + (r() - 0.5) * 12, zz = z - side * (7 + r() * 26), s = 0.8 + r() * 1.5
+          trunks.push({ m: xf(x, 0.7 * s, zz, s, s, s), c: col('#6e5640') })
+          trees.push({ m: xf(x, 2.5 * s, zz, s * 1.15, s * 1.25, s * 1.15, r() * 3), c: greens[Math.floor(r() * greens.length)] })
+        }
+      }
       for (let x = -500; x < 500; x += 26) if (Math.abs(x - BX) > 12) poles.push({ m: xf(x, 3.1, z - side * 2.5, 0.12, 6.2, 0.12), c: col('#4b4f57') })
     }
     return { trees, trunks, walk, poles }
@@ -132,10 +163,13 @@ function Banks() {
   const trunk = useMemo(() => new THREE.CylinderGeometry(0.13, 0.2, 1.4, 6), [])
   const crown = useMemo(() => new THREE.IcosahedronGeometry(1.35, 1), [])
   const pole = useMemo(() => new THREE.CylinderGeometry(1, 1, 1, 6), [])
+  const lawn = mat('#7c9a62', { rough: 1, polygon: true })
   return (
     <>
-      <mesh geometry={geos.south} material={mat('#8da17a', { rough: 1 })} receiveShadow />
-      <mesh geometry={geos.north} material={mat('#8da17a', { rough: 1 })} receiveShadow />
+      <mesh geometry={geos.south} material={mat('#7f9669', { rough: 1 })} receiveShadow />
+      <mesh geometry={geos.north} material={mat('#7f9669', { rough: 1 })} receiveShadow />
+      <mesh geometry={geos.parkS} material={lawn} receiveShadow />
+      <mesh geometry={geos.parkN} material={lawn} receiveShadow />
       <Inst list={stuff.walk} geometry={box} material={mat('#ffffff', { rough: 1 })} cast={false} />
       <Inst list={stuff.trunks} geometry={trunk} material={mat('#ffffff')} />
       <Inst list={stuff.trees} geometry={crown} material={mat('#ffffff', { rough: 0.9 })} />

@@ -11,5 +11,16 @@
   "placeholderNote": "Placeholder content — to be replaced.",
   "menu": "Menu",
   "sections": "Sections",
-  "email": "Email"
+  "email": "Email",
+  "transition": {
+    "from": "Seoul",
+    "to": "Sydney",
+    "note": "8,300 km · one more horizon"
+  },
+  "menuTitle": "Journey",
+  "chapters": "Chapters",
+  "portfolio": "Portfolio",
+  "of": "/",
+  "explore": "Explore works",
+  "hintKeys": "Scroll · ↑ ↓ keys"
 }

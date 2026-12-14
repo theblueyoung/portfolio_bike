@@ -54,11 +54,11 @@ export const facadeMaterial = () => (shared ??= makeFacadeMaterial())
 
 /** Plain stylised material cache (flat shaded, narrow palette) for props. */
 const cache = new Map<string, THREE.MeshStandardMaterial>()
-export function mat(color: string, o: { emissive?: string; ei?: number; rough?: number; metal?: number } = {}) {
-  const k = `${color}|${o.emissive ?? ''}|${o.ei ?? ''}|${o.rough ?? ''}|${o.metal ?? ''}`
+export function mat(color: string, o: { emissive?: string; ei?: number; rough?: number; metal?: number; polygon?: boolean } = {}) {
+  const k = `${o.polygon ? 'p' : ''}${color}|${o.emissive ?? ''}|${o.ei ?? ''}|${o.rough ?? ''}|${o.metal ?? ''}`
   let m = cache.get(k)
   if (!m) {
-    m = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: o.rough ?? 0.85, metalness: o.metal ?? 0.02, ...(o.emissive ? { emissive: o.emissive, emissiveIntensity: o.ei ?? 0.8 } : {}) })
+    m = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: o.rough ?? 0.85, metalness: o.metal ?? 0.02, ...(o.polygon ? { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } : {}), ...(o.emissive ? { emissive: o.emissive, emissiveIntensity: o.ei ?? 0.8 } : {}) })
     cache.set(k, m)
   }
   return m

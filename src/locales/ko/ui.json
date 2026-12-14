@@ -11,5 +11,16 @@
   "placeholderNote": "임시 콘텐츠입니다. 추후 교체됩니다.",
   "menu": "메뉴",
   "sections": "섹션",
-  "email": "이메일"
+  "email": "이메일",
+  "transition": {
+    "from": "서울",
+    "to": "시드니",
+    "note": "8,300km · 또 하나의 지평선"
+  },
+  "menuTitle": "여정",
+  "chapters": "챕터",
+  "portfolio": "포트폴리오",
+  "of": "/",
+  "explore": "작업 보기",
+  "hintKeys": "스크롤 · ↑ ↓ 키"
 }

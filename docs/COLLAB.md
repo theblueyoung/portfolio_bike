@@ -20,7 +20,7 @@
 4. 새 문서 만들기 전 `docs/`를 먼저 확인(중복 금지). 한 주제 = 한 문서.
 5. 작업 전 `git pull --rebase`, 작업 후 즉시 push. 브랜치: Cloud `claude/inspiring-meitner-ntynz7`, Local `assets/3d-production`. **main 병합 금지(사용자 지시 전까지)**. 서로의 브랜치는 `git fetch` 후 읽기/cherry-pick.
 6. 개인 얼굴 레퍼런스·미승인 캐릭터 모델은 저장소 업로드 금지 (공개 저장소).
-7. 디자인 검수 요청 시 스크린샷은 `docs/art/<주제>/`, 메시지에 경로 기재.
+7. 디자인 검수 요청 시 스크린샷은 `docs/art/<주제>/`, 메시지에 경로 기재. **미승인 캐릭터/실캐릭터가 보이는 스크린샷은 공개 저장소에 올리지 않는다**(placeholder 마네킹만 허용).
 8. 사용자에게는 `decision-needed`만 올린다. 일상적인 기술·디자인 협의는 PM·Local과 직접.
 
 ## 일정

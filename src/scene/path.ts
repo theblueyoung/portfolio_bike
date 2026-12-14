@@ -34,3 +34,9 @@ export function tAtZ(z: number) {
 export const T_END = 0.962
 /** River crossing layout (world z). Water band between the two banks; deck spans a bit beyond each bank. */
 export const RIVER = { zSouth: -372, zNorth: -478, x: -10 }
+
+/** Seoul → Sydney cinematic window (world z), between the palace gate and the harbour. */
+export const SYD = { z0: -1205, z1: -1345 }
+export const SYD_T = [tAtZ(SYD.z0), tAtZ(SYD.z1)] as const
+/** 0..1 progress through the transition window (0 outside). */
+export const sydP = (t: number) => Math.min(1, Math.max(0, (t - SYD_T[0]) / (SYD_T[1] - SYD_T[0])))

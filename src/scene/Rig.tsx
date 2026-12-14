@@ -5,7 +5,7 @@ import gsap from 'gsap'
 import { journey, useUi } from '../store/journey'
 import { chapterIndexAt } from '../data/chapters'
 import { envAt } from './env'
-import { pointAt, tangentAt, UP, SPEED_SCALE, T_END } from './path'
+import { pointAt, tangentAt, UP, SPEED_SCALE, T_END, tAtZ } from './path'
 import { skyUniforms } from './Sky'
 import { facadeUniforms, groundMaterial, SUN_DIR } from './materials'
 import { INTRO } from '../config/intro'
@@ -100,7 +100,7 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
     }
     camera.position.copy(s.pos)
     camera.lookAt(s.look)
-    if (import.meta.env.DEV || location.search.includes('debug')) Object.assign(window as unknown as object, { __cam: camera, __scene: scene, __gl: gl, __journey: journey })
+    if (import.meta.env.DEV || location.search.includes('debug')) Object.assign(window as unknown as object, { __cam: camera, __scene: scene, __gl: gl, __tAtZ: tAtZ, __journey: journey })
 
     const pc = camera as THREE.PerspectiveCamera
     s.fov += (lerp(env.fov + (reduced ? 0 : s.speed * 4), INTRO.fov) - s.fov) * damp(4, dt)
