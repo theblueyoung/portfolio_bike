@@ -2,6 +2,7 @@ import { Component, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { crankAngle, wheelAngle } from './motion'
 
 const url = (p: string) => import.meta.env.BASE_URL + p
@@ -10,7 +11,7 @@ const shadows = (o: THREE.Object3D) => o.traverse((c) => { if ((c as THREE.Mesh)
 /** Bike GLB: spins nodes named Wheel_F / Wheel_R / Crank (optional Pedal_L / Pedal_R stay level). */
 export function GlbBike({ path }: { path: string }) {
   const { scene } = useGLTF(url(path))
-  const obj = useMemo(() => { const c = scene.clone(true); shadows(c); return c }, [scene])
+  const obj = useMemo(() => { const c = cloneSkinned(scene); shadows(c); return c }, [scene])
   const n = useMemo(() => ({ f: obj.getObjectByName('Wheel_F'), r: obj.getObjectByName('Wheel_R'), c: obj.getObjectByName('Crank'), pl: obj.getObjectByName('Pedal_L'), pr: obj.getObjectByName('Pedal_R') }), [obj])
   useFrame(() => {
     const w = wheelAngle(), c = crankAngle()
@@ -23,18 +24,26 @@ export function GlbBike({ path }: { path: string }) {
   return <primitive object={obj} />
 }
 
-/** Character GLB: if it has an animation clip, the first clip is scrubbed by pedal angle (one loop = one crank turn). */
+/**
+ * Character GLB. Clip contract (docs/ASSET_PIPELINE.md §3): clip `Pedal`, 1.0 s = one crank turn, forward motion = clip plays forward.
+ * Forward travel makes crankAngle() decrease, so clip time = euclideanModulo(-crankAngle / 2π, 1) × duration (reverse scroll plays it backwards).
+ * Falls back to the first clip only if there is no clip named `Pedal`.
+ */
+export const PEDAL_CLIP = 'Pedal'
+export function pickPedalClip(clips: THREE.AnimationClip[]) { return clips.find((c) => c.name === PEDAL_CLIP) ?? clips[0] }
+
 export function GlbCharacter({ path }: { path: string }) {
   const { scene, animations } = useGLTF(url(path))
-  const obj = useMemo(() => { const c = scene.clone(true); shadows(c); return c }, [scene])
+  // SkeletonUtils.clone rebinds SkinnedMesh to the cloned bones (plain scene.clone keeps pointing at the original skeleton)
+  const obj = useMemo(() => { const c = cloneSkinned(scene); shadows(c); return c }, [scene])
+  const clip = useMemo(() => pickPedalClip(animations), [animations])
   const group = useRef<THREE.Group>(null!)
-  const { actions, names } = useAnimations(animations, group)
-  useEffect(() => { const a = names[0] && actions[names[0]]; if (a) { a.play(); a.paused = true } }, [actions, names])
+  const { actions } = useAnimations(clip ? [clip] : [], group)
+  const action = clip ? actions[clip.name] : undefined
+  useEffect(() => { if (action) { action.play(); action.paused = true } }, [action])
   useFrame(() => {
-    const a = names[0] && actions[names[0]]
-    if (!a) return
-    const turns = crankAngle() / (Math.PI * 2)
-    a.time = (((turns % 1) + 1) % 1) * a.getClip().duration
+    if (!action || !clip) return
+    action.time = THREE.MathUtils.euclideanModulo(-crankAngle() / (Math.PI * 2), 1) * clip.duration
   })
   return <group ref={group}><primitive object={obj} /></group>
 }
