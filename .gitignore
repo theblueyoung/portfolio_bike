@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+.env*
+!.env.example
+.DS_Store
+Thumbs.db
+*.blend1
+*.blend2
+*.log
+.claude/settings.local.json
+# 임시/렌더 산출물
+/tmp/
+/renders/
