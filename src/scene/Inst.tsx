@@ -20,6 +20,7 @@ export function seg(a: THREE.Vector3, b: THREE.Vector3, thick: number) {
 export default function Inst({ list, geometry, material, cast = true, receive = true }: { list: InstItem[]; geometry: THREE.BufferGeometry; material: THREE.Material; cast?: boolean; receive?: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   useLayoutEffect(() => {
+    if (!ref.current) return // empty list renders nothing
     list.forEach((it, i) => { ref.current.setMatrixAt(i, it.m); ref.current.setColorAt(i, it.c) })
     ref.current.instanceMatrix.needsUpdate = true
     if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true

@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import Water from './Water'
 import Inst, { xf, seg, type InstItem } from './Inst'
 import { facadeMaterial, groundMaterial, mat } from './materials'
-import { RIVER } from './path'
+import { RIVER, LENGTH, pointAt } from './path'
 
 /**
  * HERO SECTION — Han River bridge & Seoul skyline (chapter 03 "Change").
@@ -25,6 +25,9 @@ function slope(z0: number, z1: number, y0: number, y1: number, width = 5000) {
 }
 
 // ---------- skyline
+/** keep the skyline off the actual road: the path wanders (e.g. x≈+40 near z=-830), so a fixed x-window is not enough */
+const ROAD_PTS: [number, number][] = (() => { const o: [number, number][] = [], v = new THREE.Vector3(); for (let d = 0; d < LENGTH; d += 4) { pointAt(d / LENGTH, v); o.push([v.x, v.z]) } return o })()
+const onRoad = (x: number, z: number, r = 12) => { const lim = 9 + r; for (const [px, pz] of ROAD_PTS) { const dx = px - x, dz = pz - z; if (dx * dx + dz * dz < lim * lim) return true } return false }
 /** Low-frequency "district" field: 0 = low-rise / park gap, 1 = dense tower cluster. Keeps the skyline from reading as a uniform wall. */
 const district = (x: number, seed: number) => {
   const v = 0.5 + 0.5 * Math.sin(x * 0.0105 + seed) * Math.sin(x * 0.0041 + seed * 2.1) + 0.22 * Math.sin(x * 0.027 + seed * 3.7)
@@ -63,9 +66,9 @@ function skyline() {
     }
   }
   // north bank (ahead): mid-rise Seoul with clustered towers
-  row(ZN - 44, -1, 8, 10, 26, 0.07, [55, 125], (x) => Math.abs(x - BX) < 34, 0.6)
+  row(ZN - 44, -1, 8, 10, 26, 0.07, [55, 125], (x, z) => Math.abs(x - BX) < 34 || onRoad(x, z), 0.6)
   // south bank (behind): Gangnam — denser, taller, different district phase
-  row(ZS + 44, +1, 8, 16, 34, 0.11, [75, 175], (x, z) => Math.abs(x - BX) < 64 && z > -380, 2.4)
+  row(ZS + 44, +1, 8, 16, 34, 0.11, [75, 175], (x, z) => (Math.abs(x - BX) < 64 && z > -380) || onRoad(x, z), 2.4)
   // Lotte-World-Tower-like tapered landmark
   const lotte: InstItem[] = []
   const lc = col('#cfd6df')

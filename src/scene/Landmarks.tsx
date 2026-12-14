@@ -21,6 +21,8 @@ const Box = ({ p, s, c, e, r }: { p: [number, number, number]; s: [number, numbe
   <mesh position={p} rotation={r} material={mat(c, e)} castShadow receiveShadow><boxGeometry args={s} /></mesh>
 )
 
+/** road half-width + sidewalk (matches World.tsx): nothing of ours may sit inside this corridor */
+const EDGE = 6.4
 function At({ z, off = 0, children }: { z: number; off?: number; children: ReactNode }) {
   const [pos, yaw] = useMemo(() => {
     const t = tAtZ(z), p = pointAt(t), tan = tangentAt(t), r = rightOf(tan)
@@ -73,43 +75,50 @@ const Tower = ({ h = 70, w = 12, c = '#7f9fc4' }: { h?: number; w?: number; c?: 
 const Arch = ({ r = 7.5, tube = 0.35, c = '#e8eef2' }: { r?: number; tube?: number; c?: string }) => (
   <mesh material={mat(c)} castShadow><torusGeometry args={[r, tube, 6, 28, Math.PI]} /></mesh>
 )
-const Shops = () => (
-  <>
-    {Array.from({ length: 9 }).map((_, i) => {
-      const colors = ['#e86f5a', '#f2b84b', '#5aa9a3', '#8e6fc0', '#f2e2c4']
-      const c = colors[i % colors.length]
-      return (
-        <group key={i} position={[0, 0, -i * 5.2]}>
-          <Box p={[0, 2, 0]} s={[4, 4, 4.6]} c="#efe4d0" />
-          <Box p={[-2.5, 3.2, 0]} s={[1.8, 0.18, 4.6]} c={c} r={[0, 0, 0.35]} />
-          <Box p={[-2.05, 4.6, 0]} s={[0.1, 1.2, 3.4]} c={c} e={c} />
-        </group>
-      )
-    })}
-  </>
-)
+/** One shop unit. Units are placed individually along the path (see Landmarks) so the row follows the road's curve instead of cutting across it. */
+const Shop = ({ i }: { i: number }) => {
+  const colors = ['#e86f5a', '#f2b84b', '#5aa9a3', '#8e6fc0', '#f2e2c4']
+  const c = colors[i % colors.length]
+  return (
+    <>
+      <Box p={[0, 2, 0]} s={[4, 4, 4.6]} c="#efe4d0" />
+      <Box p={[-2.5, 3.2, 0]} s={[1.8, 0.18, 4.6]} c={c} r={[0, 0, 0.35]} />
+      <Box p={[-2.05, 4.6, 0]} s={[0.1, 1.2, 3.4]} c={c} e={c} />
+    </>
+  )
+}
+/** Namsan hill + N Seoul Tower. Hill is procedural (soft low-poly dome); the tower is the placeholder or the GLB (LANDMARKS.namsan_tower). */
+export const NAMSAN = { dist: 540, bearing: 28, entryZ: -760, hillY: 34, placeholderTowerScale: 2.4 }
 const NamsanTower = () => (
   <>
-    <mesh position={[0, -3, 0]} scale={[85, 42, 85]} material={mat('#79a86f')} receiveShadow castShadow><sphereGeometry args={[1, 16, 10]} /></mesh>
-    <group position={[0, 36, 0]}>
+    <mesh position={[0, -8, 0]} scale={[120, 42, 120]} material={mat('#79a86f')} receiveShadow castShadow><sphereGeometry args={[1, 18, 10]} /></mesh>
+    <group position={[0, NAMSAN.hillY, 0]}>
       <Slot k="namsan_tower">
-      <mesh position={[0, 14, 0]} material={mat('#e6e2d8')} castShadow><cylinderGeometry args={[0.9, 1.6, 28, 10]} /></mesh>
-      <mesh position={[0, 24, 0]} material={mat('#f1efe8')} castShadow><cylinderGeometry args={[4.2, 3, 2.4, 14]} /></mesh>
-      <mesh position={[0, 26.4, 0]} material={mat('#bfd6e6')} castShadow><cylinderGeometry args={[3, 3, 1.4, 14]} /></mesh>
-      <mesh position={[0, 35, 0]} material={mat('#e6e2d8')} castShadow><cylinderGeometry args={[0.15, 0.7, 15, 6]} /></mesh>
+        <group scale={NAMSAN.placeholderTowerScale}>
+          <mesh position={[0, 14, 0]} material={mat('#e6e2d8')} castShadow><cylinderGeometry args={[0.9, 1.6, 28, 10]} /></mesh>
+          <mesh position={[0, 24, 0]} material={mat('#f1efe8')} castShadow><cylinderGeometry args={[4.2, 3, 2.4, 14]} /></mesh>
+          <mesh position={[0, 26.4, 0]} material={mat('#9fb4c4')} castShadow><cylinderGeometry args={[3, 3, 1.4, 14]} /></mesh>
+          <mesh position={[0, 35, 0]} material={mat('#e6e2d8')} castShadow><cylinderGeometry args={[0.15, 0.7, 15, 6]} /></mesh>
+        </group>
       </Slot>
     </group>
   </>
 )
-const Neon = () => (
-  <>
-    {Array.from({ length: 12 }).map((_, i) => {
-      const colors = ['#ff4d6d', '#ffd23f', '#3ddc97', '#4cc9f0', '#b980f0']
-      const c = colors[i % colors.length], z = -i * 4.5, side = i % 2 ? 1 : -1
-      return <Box key={i} p={[side * 2.2, 4.5 + (i % 3) * 1.5, z]} s={[0.25, 2.6 + (i % 3), 1]} c={c} e={c} />
-    })}
-  </>
-)
+/** World placement: a fixed bearing off the road heading at Perspective entry, so the hill sits on the horizon ahead-left (never hidden by roadside buildings). */
+function NamsanAnchor() {
+  const pos = useMemo(() => {
+    const t = tAtZ(NAMSAN.entryZ), p = pointAt(t), tan = tangentAt(t)
+    const a = (NAMSAN.bearing * Math.PI) / 180
+    const dx = tan.x * Math.cos(a) + tan.z * Math.sin(a), dz = -tan.x * Math.sin(a) + tan.z * Math.cos(a)
+    return [p.x + dx * NAMSAN.dist, 0, p.z + dz * NAMSAN.dist] as [number, number, number]
+  }, [])
+  return <group position={pos}><NamsanTower /></group>
+}
+const NeonUnit = ({ i }: { i: number }) => {
+  const colors = ['#ff4d6d', '#ffd23f', '#3ddc97', '#4cc9f0', '#b980f0']
+  const c = colors[i % colors.length]
+  return <Box p={[0, 4.5 + (i % 3) * 1.5, 0]} s={[0.25, 2.6 + (i % 3), 1]} c={c} e={c} />
+}
 /** Gwanghwamun-style gate spanning the road: stone piers, red pavilion, double tiled roof. Road passes under y = 5. */
 const Gate = () => (
   <>
@@ -152,12 +161,12 @@ export default function Landmarks() {
       <At z={-300} off={46}><Tower h={55} w={11} c="#9fb4cc" /></At>
       {/* 03 Change — hero section lives in HanRiver.tsx */}
       {/* 04 Diversity — Itaewon shop row */}
-      <At z={-610} off={8.5}><Shops /></At>
+      {Array.from({ length: 9 }).map((_, i) => <At key={i} z={-610 - i * 5.2} off={EDGE + 2.8}><Shop i={i} /></At>)}
       {/* 05 Perspective — Namsan + tower (world coordinates: also the skyline anchor seen from the bridge) */}
-      <group position={[-120, 0, -830]}><NamsanTower /></group>
+      <NamsanAnchor />
       {/* 06 Connection — Myeongdong neon */}
-      <At z={-1000} off={8.5}><Neon /></At>
-      <At z={-1045} off={-8.5}><Neon /></At>
+      {Array.from({ length: 12 }).map((_, i) => <At key={'a' + i} z={-1000 - i * 4.5} off={EDGE + 2.4}><NeonUnit i={i} /></At>)}
+      {Array.from({ length: 12 }).map((_, i) => <At key={'b' + i} z={-1045 - i * 4.5} off={-(EDGE + 2.4)}><NeonUnit i={i} /></At>)}
       {/* 07 Identity — Gwanghwamun gate */}
       <At z={-1190}><Slot k="geunjeongmun"><Gate /></Slot></At>
       {/* 08 Beyond Borders — Sydney */}

@@ -50,6 +50,11 @@ function build() {
   }
 
   const edge = ROAD_W / 2 + SIDEWALK
+  // road corridor guard: on tight bends a roadside object placed with the LOCAL offset can land on another stretch of road.
+  // Reject anything whose footprint comes closer than (edge + margin) to ANY point of the path.
+  const samples: [number, number][] = []
+  for (let d = 0; d < LENGTH; d += 3) { pointAt(d / LENGTH, p); samples.push([p.x, p.z]) }
+  const clearOfRoad = (x: number, z: number, radius: number) => { const lim = edge + 2.5 + radius; const l2 = lim * lim; for (const [sx, sz] of samples) { const dx = sx - x, dz = sz - z; if (dx * dx + dz * dz < l2) return false } return true }
   for (let d = 8; d < LENGTH - 8; d += 1) {
     const t = d / LENGTH, ch = CHAPTERS[chapterIndexAt(t)]
     pointAt(t, p); tangentAt(t, tan); rightOf(tan, r)
@@ -73,10 +78,12 @@ function build() {
         const h = ch.h[0] + rand() * (ch.h[1] - ch.h[0])
         const off = edge + 3 + dep / 2 + rand() * 4
         const col = C(ch.palette[Math.floor(rand() * ch.palette.length)])
-        buildings.push({ m: xf(p.x + r.x * side * off, h / 2, p.z + r.z * side * off, w, h, dep, yaw), c: col })
+        const bx = p.x + r.x * side * off, bz = p.z + r.z * side * off
+        if (!clearOfRoad(bx, bz, Math.max(w, dep) * 0.62)) continue
+        buildings.push({ m: xf(bx, h / 2, bz, w, h, dep, yaw), c: col })
         if ((ch.kind === 'city' || ch.kind === 'river') && h > 12 && rand() < 0.7) { // second row for depth
           const h2 = h * (0.6 + rand() * 0.7), o2 = off + 14 + rand() * 6
-          buildings.push({ m: xf(p.x + r.x * side * o2, h2 / 2, p.z + r.z * side * o2, w + 2, h2, dep + 2, yaw), c: C(ch.palette[Math.floor(rand() * ch.palette.length)]) })
+          if (clearOfRoad(p.x + r.x * side * o2, p.z + r.z * side * o2, Math.max(w, dep) * 0.7)) buildings.push({ m: xf(p.x + r.x * side * o2, h2 / 2, p.z + r.z * side * o2, w + 2, h2, dep + 2, yaw), c: C(ch.palette[Math.floor(rand() * ch.palette.length)]) })
         }
       }
     }
@@ -86,6 +93,7 @@ function build() {
       for (const side of [-1, 1]) {
         const off = edge - 0.6 + (ch.kind === 'hill' ? rand() * 16 : rand() * 1.2)
         const x = p.x + r.x * side * off, z = p.z + r.z * side * off, sc = 0.8 + rand() * 0.7
+        if (!clearOfRoad(x, z, 0.6 * sc)) continue
         trunks.push({ m: xf(x, 0.7 * sc, z, sc, sc, sc), c: C('#6e5640') })
         const cc = C(ch.crown).offsetHSL((rand() - 0.5) * 0.03, 0, (rand() - 0.5) * 0.08)
         if (pine) pines.push({ m: xf(x, 2.5 * sc, z, sc, sc, sc, rand() * 3), c: cc })
