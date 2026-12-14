@@ -88,7 +88,7 @@ const Shop = ({ i }: { i: number }) => {
   )
 }
 /** Namsan hill + N Seoul Tower. Hill is procedural (soft low-poly dome); the tower is the placeholder or the GLB (LANDMARKS.namsan_tower). */
-export const NAMSAN = { dist: 540, bearing: 28, entryZ: -760, hillY: 34, placeholderTowerScale: 2.4 }
+export const NAMSAN = { dist: 540, bearing: 8, entryZ: -760, hillY: 34, placeholderTowerScale: 2.4 }
 const NamsanTower = () => (
   <>
     <mesh position={[0, -8, 0]} scale={[120, 42, 120]} material={mat('#79a86f')} receiveShadow castShadow><sphereGeometry args={[1, 18, 10]} /></mesh>
