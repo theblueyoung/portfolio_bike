@@ -5,7 +5,10 @@ import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { crankAngle, wheelAngle } from './motion'
 
+import { MODELS } from '../../config/models'
+
 const url = (p: string) => import.meta.env.BASE_URL + p
+export const preloadModels = () => { for (const p of [MODELS.bike, MODELS.character]) if (p) useGLTF.preload(url(p)) }
 const shadows = (o: THREE.Object3D) => o.traverse((c) => { if ((c as THREE.Mesh).isMesh) { c.castShadow = true; c.receiveShadow = false } })
 
 /** Bike GLB: spins nodes named Wheel_F / Wheel_R / Crank (optional Pedal_L / Pedal_R stay level). */

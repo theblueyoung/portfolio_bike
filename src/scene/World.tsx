@@ -4,6 +4,11 @@ import { Html } from '@react-three/drei'
 import { useTranslation } from 'react-i18next'
 import { CHAPTERS, chapterIndexAt } from '../data/chapters'
 import { LENGTH, pointAt, tangentAt, rightOf, yawOf } from './path'
+import Landmarks from './Landmarks'
+
+/** progress ranges where generic buildings are skipped (landmark staging) */
+const CLEAR: [number, number][] = [[0.745, 0.775], [0.025, 0.04], [0.065, 0.085]]
+const cleared = (t: number) => CLEAR.some(([a, b]) => t >= a && t <= b)
 
 const ROAD_W = 8
 const SIDEWALK = 2.4
@@ -52,7 +57,7 @@ function build() {
     pointAt(t, p); tangentAt(t, tan); rightOf(tan, r)
     const yaw = yawOf(tan)
     const edge = ROAD_W / 2 + SIDEWALK
-    if (d % Math.max(2, Math.round(ch.spacing)) === 0 && ch.kind !== 'river') {
+    if (d % Math.max(2, Math.round(ch.spacing)) === 0 && ch.kind !== 'river' && !cleared(t)) {
       for (const side of [-1, 1]) {
         if (ch.kind === 'harbor' && rand() < 0.6) continue
         const w = 5 + rand() * 5, dep = 5 + rand() * 6
@@ -140,6 +145,7 @@ export default function World() {
       <Instanced list={data.trunks} geometry={geo.trunk} />
       <Instanced list={data.crowns} geometry={geo.crown} />
       <Instanced list={data.posts} geometry={geo.box} />
+      <Landmarks />
       <Signs />
     </>
   )

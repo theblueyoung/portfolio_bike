@@ -6,6 +6,7 @@ import { journey, useUi } from '../store/journey'
 import { chapterIndexAt } from '../data/chapters'
 import { envAt } from './env'
 import { pointAt, tangentAt, UP } from './path'
+import { INTRO } from '../config/intro'
 
 /** Intro blend (1 = opening shot, 0 = ride camera), tweened by GSAP on Start. */
 export const intro = { mix: 1 }
@@ -23,7 +24,7 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
   const { camera, scene } = useThree()
   const s = useMemo(() => ({
     p: new THREE.Vector3(), t: new THREE.Vector3(), st: new THREE.Vector3(0, 0, -1), up: new THREE.Vector3(),
-    side: new THREE.Vector3(), pos: new THREE.Vector3(), look: new THREE.Vector3(),
+    dir: new THREE.Vector3(), pos: new THREE.Vector3(), look: new THREE.Vector3(),
     dist: 0, height: 0, fov: 52, speed: 0, ch: -1, init: false,
   }), [])
   const started = useUi((u) => u.started)
@@ -31,10 +32,10 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
   useEffect(() => {
     if (!started) return
     const reduced = useUi.getState().reduced
-    gsap.to(intro, { mix: 0, duration: reduced ? 0.01 : 2.2, ease: 'power3.inOut' })
+    gsap.to(intro, { mix: 0, duration: reduced ? 0.01 : INTRO.duration, ease: 'power2.inOut' })
   }, [started])
 
-  useFrame((_, dtRaw) => {
+  useFrame((state, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05)
     const { reduced } = useUi.getState()
     const vmax = reduced ? V_MAX * 0.6 : V_MAX
@@ -64,25 +65,39 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
     const tt = journey.current
     pointAt(tt, s.p); tangentAt(tt, s.t)
     const env = envAt(tt)
-    if (!s.init) { s.st.copy(s.t); s.dist = env.dist; s.height = env.height; s.fov = env.fov; s.init = true }
+    if (!s.init) { s.st.copy(s.t); s.dist = INTRO.dist; s.height = INTRO.height; s.fov = INTRO.fov; s.init = true }
 
     s.st.lerp(s.t, damp(reduced ? 8 : 3.2, dt)).normalize() // smoothed heading: gentle turns
     const speedN = Math.min(Math.abs(journey.velocity) / V_MAX, 1)
     s.speed += (speedN - s.speed) * damp(2, dt)
-    const dist = env.dist + 0.9 + intro.mix * 1.6 + (reduced ? 0 : s.speed * 0.9)
-    const height = env.height + intro.mix * 0.9
-    s.dist += (dist - s.dist) * damp(3, dt)
-    s.height += (height - s.height) * damp(3, dt)
+    const m = intro.mix // 1 = front-45° face shot, 0 = rear-follow
+    const aspect = state.size.width / state.size.height
+    const portrait = aspect < 1
+    const introDist = INTRO.dist * (portrait ? INTRO.portraitDistScale : 1)
+    const lerp = (a: number, b: number) => a + (b - a) * m
+    const dist = lerp(env.dist + 0.9 + (reduced ? 0 : s.speed * 0.9), introDist)
+    const height = lerp(env.height, INTRO.height)
+    s.dist += (dist - s.dist) * damp(m > 0.001 ? 8 : 3, dt)
+    s.height += (height - s.height) * damp(m > 0.001 ? 8 : 3, dt)
 
-    s.side.set(-s.st.z, 0, s.st.x).multiplyScalar(intro.mix * 2.2) // side offset only in the opening shot
-    s.pos.copy(s.p).addScaledVector(s.st, -s.dist).addScaledVector(UP, s.height).add(s.side)
-    s.look.copy(s.p).addScaledVector(s.st, 6.5).addScaledVector(UP, 1.15 - intro.mix * 0.2) // bike sits below centre
+    // orbit around the bike: angle 0 = directly behind, (180° - frontAngle) = front-45°
+    const orbit = INTRO.side * (Math.PI - (INTRO.frontAngleDeg * Math.PI) / 180) * m
+    const idle = !started && !reduced ? Math.sin(performance.now() / 2600) * INTRO.drift : 0 // slow sway on the intro screen
+    s.pos.copy(s.st).multiplyScalar(-s.dist).applyAxisAngle(UP, orbit + idle).add(s.p).addScaledVector(UP, s.height)
+    s.look.copy(s.p).addScaledVector(s.st, lerp(6.5, INTRO.lookAhead)).addScaledVector(UP, lerp(env.look, INTRO.lookY)) // ride: bike sits below centre
+    // intro: shift the subject toward the right third so the title copy on the left never covers the face (wide screens only)
+    if (m > 0 && portrait) s.look.y -= 2 * s.dist * Math.tan((s.fov * Math.PI) / 360) * INTRO.portraitLift * m // phones: lift subject above the bottom copy
+    if (m > 0 && aspect > 1.2) {
+      const visW = 2 * s.dist * Math.tan((s.fov * Math.PI) / 360) * aspect
+      s.dir.subVectors(s.look, s.pos).normalize(); s.dir.cross(UP).normalize()
+      s.look.addScaledVector(s.dir, -visW * INTRO.shiftX * m)
+    }
     camera.position.copy(s.pos)
     camera.lookAt(s.look)
-    if (import.meta.env.DEV || location.search.includes('debug')) Object.assign(window as unknown as object, { __cam: camera, __scene: scene })
+    if (import.meta.env.DEV || location.search.includes('debug')) Object.assign(window as unknown as object, { __cam: camera, __scene: scene, __journey: journey })
 
     const pc = camera as THREE.PerspectiveCamera
-    s.fov += (env.fov + (reduced ? 0 : s.speed * 4) - s.fov) * damp(2.5, dt)
+    s.fov += (lerp(env.fov + (reduced ? 0 : s.speed * 4), INTRO.fov) - s.fov) * damp(4, dt)
     pc.fov = s.fov; pc.updateProjectionMatrix()
 
     // ---------- environment

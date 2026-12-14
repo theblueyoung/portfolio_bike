@@ -77,3 +77,10 @@ README.md(소개/실행), docs/PROGRESS.md(일정·진행), docs/TODO.md(작업 
 - 캐릭터·도시의 최종 그래픽 스타일은 **사용자가 확정하기 전까지 임의로 결정하지 않는다.** 현재 캐릭터는 중성 마네킹 placeholder.
 - GLB 교체: `src/config/models.ts` + `docs/MODEL_CONTRACT.md`. 레퍼런스 분석: `docs/REFERENCE_ANALYSIS.md`.
 - 폰트: 영문 Inter, 한글 Pretendard.
+
+## Character V1 / 개인정보 규칙 (12/14 확정)
+- 캐릭터 V1: 성인 여성, 짧은 브라운 헤어, 투명 프레임 안경, 차콜 니트+흰 이너, 연청 데님 반바지, 핑크 양말, 베이지 신발, 검은 크로스백. 제작은 Local. 웹은 임시 모델로 병행 개발.
+- 인트로: 전면 45° 얼굴 컷 → 후방 추적 전환(`src/config/intro.ts`). 주행 중은 후방 추적 유지.
+- **개인 얼굴 레퍼런스·미승인 캐릭터 모델은 GitHub에 올리지 않는다.** 최종 GLB 커밋은 사용자 승인 후에만(저장소 공개). `MODELS`는 승인 전까지 `null`.
+- `public/models` LFS 제외는 제안만 작성(`docs/DEPLOY_MODELS_PROPOSAL.md`), **승인 전 `.gitattributes` 변경 금지.**
+- **main 병합 금지**(사용자 지시 전까지). 작업은 `claude/inspiring-meitner-ntynz7`.

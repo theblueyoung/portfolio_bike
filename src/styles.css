@@ -21,7 +21,7 @@ html[lang='ko'] .eyebrow { letter-spacing: .06em; }
 .cta { justify-self: start; margin-top: 8px; padding: 14px 24px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; transition: transform .2s; }
 .cta:hover { transform: translateX(4px); background: var(--accent); }
 
-.hud-chapter { position: fixed; left: clamp(16px, 4vw, 56px); top: clamp(64px, 12vh, 120px); z-index: 10; max-width: min(420px, calc(100vw - 32px)); display: grid; gap: 6px; animation: rise .7s both; pointer-events: none; text-shadow: 0 1px 12px rgba(255,255,255,.55); }
+.hud-chapter { isolation: isolate; position: fixed; left: clamp(16px, 4vw, 56px); top: clamp(64px, 12vh, 120px); z-index: 10; max-width: min(420px, calc(100vw - 32px)); display: grid; gap: 6px; animation: rise .7s both; pointer-events: none; text-shadow: 0 1px 12px rgba(255,255,255,.55); }
 .hud-chapter h2 { font-size: clamp(30px, 5vw, 56px); line-height: 1.05; letter-spacing: -.03em; font-weight: 800; }
 html[lang='ko'] .hud-chapter h2 { letter-spacing: -.04em; line-height: 1.2; }
 .hud-chapter p { font-size: 15px; max-width: 34ch; }
@@ -61,3 +61,10 @@ html[lang='ko'] .hud-chapter h2 { letter-spacing: -.04em; line-height: 1.2; }
   .hud-chapter p { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.portfolio-nav { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 12; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: min(760px, calc(100vw - 32px)); }
+.portfolio-nav .ghost.on { background: var(--ink); color: #fff; }
+.facts { display: grid; gap: 10px; } .facts div { display: grid; grid-template-columns: 8em 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(27,26,31,.12); } .facts dt { opacity: .6; font-size: 13px; }
+.points { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } .points > div { display: grid; gap: 6px; align-content: start; } .points strong { font-size: 20px; letter-spacing: -.02em; } .points ul { padding-left: 18px; display: grid; gap: 4px; }
+@media (max-width: 720px) { .portfolio-nav { bottom: 40px; } .facts div { grid-template-columns: 6.5em 1fr; } }
+.hud-chapter::before { content: ''; position: absolute; z-index: -1; inset: -28px -48px -28px -40px; background: radial-gradient(ellipse at 30% 45%, rgba(251,247,239,.62), rgba(251,247,239,0) 72%); pointer-events: none; }

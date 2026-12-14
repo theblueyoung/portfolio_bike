@@ -6,6 +6,7 @@ import Intro from './ui/Intro'
 import Hud from './ui/Hud'
 import LangToggle from './ui/LangToggle'
 import Works from './ui/Works'
+import Sections, { isOverlayHash } from './ui/Sections'
 import Loading from './ui/Loading'
 import ErrorBoundary from './ui/ErrorBoundary'
 
@@ -13,7 +14,7 @@ const Scene = lazy(() => import('./scene/Scene'))
 
 export default function App() {
   const started = useUi((u) => u.started)
-  const worksOpen = useHash().startsWith('#works')
+  const worksOpen = isOverlayHash(useHash())
   useInput(started && !worksOpen)
   return (
     <ErrorBoundary>
@@ -21,6 +22,7 @@ export default function App() {
       {!started ? <Intro /> : <Hud />}
       <LangToggle />
       <Works />
+      <Sections />
       <Loading />
     </ErrorBoundary>
   )

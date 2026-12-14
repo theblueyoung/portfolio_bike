@@ -53,3 +53,22 @@ CLAUDE.md의 '프로젝트 개요'와 동일. 챕터 9개(Roots→My Work), 후�
 
 ## 포트폴리오 콘텐츠 모델 (Selected Works)
 `src/data/projects.ts`: id, order, published, category, tags, cover, video?, gallery[], links{live,figma,github}, content{en,ko}{title,summary,body}. 현재는 임시 데이터 4개(1개 비공개).
+
+## Character V1 (확정, 12/14)
+성인 여성 캐릭터. 짧은 브라운 헤어, 투명 프레임 안경, 차콜 그레이 니트 + 흰색 이너, 연청 데님 반바지, 핑크 양말, 베이지 신발, 검은색 크로스백. (지나치게 여성스럽지 않게, 사용자 개성 반영 — 상세 모델링은 Local/Blender.)
+- 웹 임시 캐릭터는 위 팔레트로 블록인한 프리미티브(최종 모델 아님). 최종 GLB는 `docs/MODEL_CONTRACT.md` 규격(클립 `Pedal`, 노드명, 예산 캐릭터 10k/자전거 5k 삼각형).
+- 개인 얼굴 레퍼런스·미승인 모델은 저장소에 올리지 않는다.
+
+## 인트로 연출 (구현됨, `src/config/intro.ts`)
+- 시작 화면: 캐릭터 **전면 45°**(안경·얼굴이 보이는 컷), 천천히 흔들림. 데스크톱은 피사체를 오른쪽 1/3로 밀어 좌측 타이틀과 겹치지 않게, 모바일(세로)은 뒤로 물러나 위로 올림.
+- "Start" → GSAP으로 3.2초 동안 자전거 둘레를 오르빗하며 **후방 추적 카메라로 전환**. Reduced Motion이면 즉시 전환.
+- 주행 중에는 기존 후방 추적 카메라 유지. 각도/거리/시간은 config 값만 바꾸면 됨.
+
+## 챕터 연출 / 랜드마크 (프리미티브 블록인, 최종 스타일 미확정)
+챕터별 look-at 높이(`cam.look`)로 구도 변화(강남 고층 올려다봄 등). 랜드마크는 `src/scene/Landmarks.tsx`: 01 아파트·학교 / 02 강남 타워 3동 / 03 한강 다리 아치 / 04 이태원 상점·어닝 / 05 남산+N서울타워 / 06 명동 네온 간판 / 07 광화문형 문(도로가 문 아래 통과) / 08 오페라하우스형 셸·하버브리지형 아치 / 09 플라자. 이후 챕터 GLB로 교체.
+
+## 포트폴리오 UI (구현됨)
+챕터 09에서 하단 내비(소개·디자인 철학·대표 작업·스킬·연락처). 섹션은 해시(`#about`, `#philosophy`, `#skills`, `#contact`, `#works`)로 열림, 내용은 `src/locales/{en,ko}/content.json`(임시 문구).
+
+## 품질 등급 (`src/config/quality.ts`)
+터치/소형 화면/저사양(deviceMemory·코어 ≤ 4) → `low`: DPR 1, 그림자맵 512, AA 끔, 안개 거리 단축. `?q=low|high`로 강제.

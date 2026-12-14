@@ -6,7 +6,9 @@ import { MODELS } from '../../config/models'
 import { pointAt, tangentAt, yawOf } from '../path'
 import PlaceholderBike from './PlaceholderBike'
 import PlaceholderCharacter from './PlaceholderCharacter'
-import { GlbBike, GlbCharacter, Safe } from './Glb'
+import { GlbBike, GlbCharacter, Safe, preloadModels } from './Glb'
+
+preloadModels() // start fetching configured GLBs immediately (no-op while MODELS are null)
 
 /**
  * Rider root: only places the group on the path. Models are children and swappable:
