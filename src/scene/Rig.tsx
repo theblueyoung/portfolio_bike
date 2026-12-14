@@ -79,7 +79,7 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
     s.look.copy(s.p).addScaledVector(s.st, 6.5).addScaledVector(UP, 1.15 - intro.mix * 0.2) // bike sits below centre
     camera.position.copy(s.pos)
     camera.lookAt(s.look)
-    if (import.meta.env.DEV || location.search.includes('debug')) (window as unknown as { __cam?: THREE.Camera }).__cam = camera
+    if (import.meta.env.DEV || location.search.includes('debug')) Object.assign(window as unknown as object, { __cam: camera, __scene: scene })
 
     const pc = camera as THREE.PerspectiveCamera
     s.fov += (env.fov + (reduced ? 0 : s.speed * 4) - s.fov) * damp(2.5, dt)

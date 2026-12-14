@@ -4,8 +4,8 @@ import * as THREE from 'three'
 import { crankAngle } from './motion'
 import { CRANK } from './PlaceholderBike'
 
-const HIP = (s: number) => new THREE.Vector3(0.1 * s, 0.92, 0.28)
-const SHOULDER = (s: number) => new THREE.Vector3(0.17 * s, 1.34, -0.08)
+const HIP = (s: number) => new THREE.Vector3(0.1 * s, 1.02, 0.28)
+const SHOULDER = (s: number) => new THREE.Vector3(0.17 * s, 1.32, -0.04)
 const GRIP = (s: number) => new THREE.Vector3(0.24 * s, 1.0, -0.5)
 const Y = new THREE.Vector3(0, 1, 0)
 const d = new THREE.Vector3()
@@ -34,8 +34,8 @@ export default function PlaceholderCharacter() {
   })
   return (
     <group>
-      <mesh position={[0, 1.1, 0.1]} rotation={[0.55, 0, 0]} castShadow><capsuleGeometry args={[0.15, 0.42, 4, 8]} /><meshStandardMaterial color={body} flatShading /></mesh>
-      <mesh position={[0, 1.55, -0.2]} castShadow><sphereGeometry args={[0.15, 10, 8]} /><meshStandardMaterial color={body} flatShading /></mesh>
+      <mesh position={[0, 1.17, 0.12]} rotation={[-0.82, 0, 0]} castShadow><capsuleGeometry args={[0.15, 0.42, 4, 8]} /><meshStandardMaterial color={body} flatShading /></mesh>
+      <mesh position={[0, 1.6, -0.12]} castShadow><sphereGeometry args={[0.15, 10, 8]} /><meshStandardMaterial color={body} flatShading /></mesh>
       {[0, 1].map((i) => (
         <group key={i}>
           <mesh ref={(m) => { if (m) pedals.current[i] = m }} castShadow><boxGeometry args={[0.12, 0.03, 0.2]} /><meshStandardMaterial color="#2a2c31" /></mesh>

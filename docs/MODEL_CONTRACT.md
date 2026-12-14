@@ -5,7 +5,8 @@
 ## 공통
 - 단위: 1 = 1m (자전거 전체 길이 약 1.8). 바퀴 반지름은 `WHEEL_RADIUS`(기본 0.36)와 일치시키거나 config 값 수정.
 - 좌표: glTF 기준 Y-up, **앞 방향 = -Z**, 원점 = 자전거 중심 바로 아래 지면.
-- 용량 목표: 자전거 + 캐릭터 합계 < 2MB, 텍스처 ≤ 1024px, meshopt/Draco 압축 권장, 폴리곤 합계 < 15k.
+- 예산(사용자 승인 12/14): **캐릭터 ≤ 10,000 삼각형, 자전거 ≤ 5,000 삼각형**(합계 15k), 캐릭터 GLB ≤ 1.5 MB, 자전거 ≤ 0.5 MB, 텍스처 ≤ 1024px, meshopt 압축.
+- 골반 높이 1.02 m는 후보값(승인). 상세 합의: `docs/CLOUD_REPLY.md`.
 - 파일 위치: `public/models/` (Git LFS). 원본 .blend는 `assets/source/`.
 
 ## 자전거 GLB (`MODELS.bike`)

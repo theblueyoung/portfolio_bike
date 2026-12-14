@@ -30,3 +30,6 @@
 - [ ] (Local) bike/character GLB 제작 → `docs/MODEL_CONTRACT.md` 규격
 - [ ] (사용자) 레퍼런스 3D 장면 스크린샷/녹화 공유(카메라·전환 연출 확인용)
 - [ ] 카메라 경로를 Blender export(키프레임)로 교체할 수 있는 구조 검토
+- [ ] (사용자) 배포 대상 및 `public/models` LFS 정책 결정
+- [ ] (사용자) 얼굴이 보이는 컷(인트로/챕터) 도입 여부
+- [ ] 자전거 GLB 연결 테스트(Wheel_*/Crank), 전 위상 시각 확인, 실제 GPU FPS

@@ -29,7 +29,14 @@
 - 폰트: 영문 Inter + 한글 Pretendard(dynamic subset, unicode-range 폴백).
 - 레퍼런스 분석 문서 `docs/REFERENCE_ANALYSIS.md` 추가 (Blender 카메라 애니메이션 + 스크롤 동기화, R3F, 관성(Impetus) 입력, 장면 GLB 분할 로드).
 
+### 2026-12-14 (월) Local 에셋 브랜치 합의
+- `assets/3d-production` 핸드오프 검토, `docs/CLOUD_REPLY.md`로 회신. GLB 코드 수정 3건(클립 방향·SkeletonUtils·`Pedal` 이름) 완료.
+- 기본 인체 GLB를 테스트 환경에서 연결해 로드·페달 동기(오차 일정) 확인. 임시 설정/복사본은 커밋하지 않음.
+- 예산 승인: 캐릭터 10k / 자전거 5k 삼각형. 골반 1.02 후보 승인(무릎 최소각 63° 주의).
+- `main` 병합 없음. 최종 캐릭터 디자인은 ChatGPT에서 준비 중.
+
 ## 리스크 / 이슈
+- 배포 대상 미정: `public/models`가 LFS면 배포 환경에서 LFS 설정 필요(대안: 해당 폴더만 일반 git). 목요일까지 결정 필요.
 (마감에 영향 줄 문제는 즉시 여기에 기록하고 대안 제시)
 - ⚠️ 레퍼런스(sebastien-lempens.com, pixila.net) 접속 불가 → 대안: 사용자가 로컬에서 스크린 녹화/스크린샷 공유, 또는 두 호스트 허용 요청.
 - 실제 GPU 성능은 미측정(테스트는 소프트웨어 렌더링). 맥북/학원 PC 실측 필요.
