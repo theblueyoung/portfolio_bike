@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { SUN_COLOR, SUN_DIR } from './materials'
 import { skyUniforms } from './Sky'
 import { RIVER } from './path'
+import { TIER } from '../config/quality'
 
 const vert = /* glsl */ `
 #include <fog_pars_vertex>
@@ -25,7 +26,7 @@ vec2 grad(vec2 p){ float e = 0.35; float c = vnoise(p); return vec2(vnoise(p+vec
 void main(){
   vec2 p = vW.xz;
   // two low-frequency noise layers drifting in different directions: no repeating stripes, no textures
-  vec2 g = grad(p * 0.16 + vec2(uTime * 0.045, uTime * 0.02)) * 0.09 + grad(p * 0.52 + vec2(-uTime * 0.07, uTime * 0.05)) * 0.055;
+  vec2 g = grad(p * 0.16 + vec2(uTime * 0.045, uTime * 0.02)) * 0.09${TIER === 'low' ? ' * 1.5' : ' + grad(p * 0.52 + vec2(-uTime * 0.07, uTime * 0.05)) * 0.055'};
   vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
   vec3 V = normalize(cameraPosition - vW);
   float fres = pow(1.0 - max(dot(n, V), 0.0), 3.0);
