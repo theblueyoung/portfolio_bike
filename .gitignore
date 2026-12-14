@@ -16,3 +16,9 @@ Thumbs.db
 /private/
 *.heic
 *.HEIC
+
+# 실제 얼굴을 반영한 레퍼런스·모델·렌더 (승인 전 push 금지)
+/references/
+/assets/source/private/
+/assets/glb/private/
+/scripts/blender/private/
