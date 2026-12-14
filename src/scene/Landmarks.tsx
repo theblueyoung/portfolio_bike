@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { pointAt, tangentAt, rightOf, yawOf } from './path'
+import { pointAt, tangentAt, rightOf, yawOf, tAtZ } from './path'
 
 /**
  * Procedural placeholder landmarks per chapter (primitive geometry, shared materials).
@@ -16,11 +16,11 @@ const Box = ({ p, s, c, e, r }: { p: [number, number, number]; s: [number, numbe
   <mesh position={p} rotation={r} material={mat(c, e)} castShadow receiveShadow><boxGeometry args={s} /></mesh>
 )
 
-function At({ t, off = 0, children }: { t: number; off?: number; children: ReactNode }) {
+function At({ z, off = 0, children }: { z: number; off?: number; children: ReactNode }) {
   const [pos, yaw] = useMemo(() => {
-    const p = pointAt(t), tan = tangentAt(t), r = rightOf(tan)
+    const t = tAtZ(z), p = pointAt(t), tan = tangentAt(t), r = rightOf(tan)
     return [[p.x + r.x * off, 0, p.z + r.z * off] as [number, number, number], yawOf(tan)] as const
-  }, [t, off])
+  }, [z, off])
   return <group position={pos} rotation={[0, yaw, 0]}>{children}</group>
 }
 
@@ -73,8 +73,8 @@ const Shops = () => (
 )
 const NamsanTower = () => (
   <>
-    <mesh position={[0, -3, 0]} scale={[55, 28, 55]} material={mat('#79a86f')} receiveShadow castShadow><sphereGeometry args={[1, 16, 10]} /></mesh>
-    <group position={[0, 24, 0]}>
+    <mesh position={[0, -3, 0]} scale={[85, 42, 85]} material={mat('#79a86f')} receiveShadow castShadow><sphereGeometry args={[1, 16, 10]} /></mesh>
+    <group position={[0, 36, 0]}>
       <mesh position={[0, 14, 0]} material={mat('#e6e2d8')} castShadow><cylinderGeometry args={[0.9, 1.6, 28, 10]} /></mesh>
       <mesh position={[0, 24, 0]} material={mat('#f1efe8')} castShadow><cylinderGeometry args={[4.2, 3, 2.4, 14]} /></mesh>
       <mesh position={[0, 26.4, 0]} material={mat('#bfd6e6')} castShadow><cylinderGeometry args={[3, 3, 1.4, 14]} /></mesh>
@@ -125,28 +125,27 @@ export default function Landmarks() {
   return (
     <>
       {/* 01 Roots — apartments + school */}
-      <At t={0.03} off={24}><Apartments /></At>
-      <At t={0.075} off={-22}><School /></At>
+      <At z={-45} off={24}><Apartments /></At>
+      <At z={-105} off={-22}><School /></At>
       {/* 02 Ambition — Gangnam towers */}
-      <At t={0.15} off={34}><Tower /></At>
-      <At t={0.18} off={-36}><Tower h={90} w={14} c="#6f86a3" /></At>
-      <At t={0.2} off={46}><Tower h={55} w={11} c="#9fb4cc" /></At>
-      {/* 03 Change — bridge arches over the Han */}
-      {[0.255, 0.28, 0.305].map((t) => <At key={t} t={t}><Arch /></At>)}
+      <At z={-205} off={34}><Tower /></At>
+      <At z={-250} off={-36}><Tower h={90} w={14} c="#6f86a3" /></At>
+      <At z={-300} off={46}><Tower h={55} w={11} c="#9fb4cc" /></At>
+      {/* 03 Change — hero section lives in HanRiver.tsx */}
       {/* 04 Diversity — Itaewon shop row */}
-      <At t={0.38} off={8.5}><Shops /></At>
-      {/* 05 Perspective — Namsan + tower */}
-      <At t={0.53} off={62}><NamsanTower /></At>
+      <At z={-610} off={8.5}><Shops /></At>
+      {/* 05 Perspective — Namsan + tower (world coordinates: also the skyline anchor seen from the bridge) */}
+      <group position={[-120, 0, -830]}><NamsanTower /></group>
       {/* 06 Connection — Myeongdong neon */}
-      <At t={0.6} off={8.5}><Neon /></At>
-      <At t={0.625} off={-8.5}><Neon /></At>
+      <At z={-1000} off={8.5}><Neon /></At>
+      <At z={-1045} off={-8.5}><Neon /></At>
       {/* 07 Identity — Gwanghwamun gate */}
-      <At t={0.76}><Gate /></At>
+      <At z={-1190}><Gate /></At>
       {/* 08 Beyond Borders — Sydney */}
-      <At t={0.855} off={46}><Sails /></At>
-      {[0.89, 0.905].map((t, i) => <At key={t} t={t}><Arch r={i ? 15 : 17} tube={i ? 0.9 : 1.4} c="#c9d3da" /></At>)}
+      <At z={-1385} off={46}><Sails /></At>
+      {[-1425, -1455].map((z, i) => <At key={z} z={z}><Arch r={i ? 15 : 17} tube={i ? 0.9 : 1.4} c="#c9d3da" /></At>)}
       {/* 09 My Work */}
-      <At t={0.955} off={16}><Plaza /></At>
+      <At z={-1570} off={16}><Plaza /></At>
     </>
   )
 }

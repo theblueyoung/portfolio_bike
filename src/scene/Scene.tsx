@@ -2,6 +2,8 @@ import { Suspense, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
 import World from './World'
+import Sky from './Sky'
+import { SUN_COLOR } from './materials'
 import Rider from './rider/Rider'
 import Rig from './Rig'
 import { useUi } from '../store/journey'
@@ -14,18 +16,16 @@ export default function Scene() {
     <Canvas
       shadows
       dpr={QUALITY.dpr}
-      camera={{ fov: 52, near: 0.1, far: 300, position: [0, 4, 8] }}
-      gl={{ antialias: QUALITY.antialias, powerPreference: 'high-performance' }}
+      camera={{ fov: 52, near: 0.1, far: 1500, position: [0, 4, 8] }}
+      gl={{ antialias: QUALITY.antialias, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
       onCreated={() => setReady()}
     >
-      <color attach="background" args={['#f4dcbc']} />
-      <fog attach="fog" args={['#f4dcbc', 30, QUALITY.fogFar]} />
-      <hemisphereLight args={['#ffffff', '#b8a98c', 0.9]} />
-      <directionalLight ref={sun} intensity={2.2} color="#fff1d6" castShadow shadow-mapSize={[QUALITY.shadowMap, QUALITY.shadowMap]} shadow-bias={-0.0004}
-        shadow-camera-left={-45} shadow-camera-right={45} shadow-camera-top={45} shadow-camera-bottom={-45} shadow-camera-near={1} shadow-camera-far={140} />
-      <mesh name="ground" rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -380]} receiveShadow>
-        <planeGeometry args={[1400, 1400]} /><meshStandardMaterial color="#b9c98a" roughness={1} />
-      </mesh>
+      <fog attach="fog" args={['#f1d8bc', 35, QUALITY.fogFar]} />
+      <Sky />
+      <hemisphereLight args={['#cfe0f5', '#c7a57c', 0.8]} />
+      <directionalLight ref={sun} intensity={2.7} color={SUN_COLOR} castShadow shadow-mapSize={[QUALITY.shadowMap, QUALITY.shadowMap]} shadow-bias={-0.0004} shadow-normalBias={0.04}
+        shadow-camera-left={-50} shadow-camera-right={50} shadow-camera-top={50} shadow-camera-bottom={-50} shadow-camera-near={1} shadow-camera-far={220} />
+      <directionalLight position={[40, 30, 90]} intensity={0.55} color="#b9cfee" />
       <Suspense fallback={null}><World /><Rider /></Suspense>
       <Rig sun={sun} />
     </Canvas>

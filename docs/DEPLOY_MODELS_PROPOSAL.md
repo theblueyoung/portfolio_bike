@@ -1,5 +1,7 @@
 # 제안: `public/models`를 Git LFS에서 제외 (미적용 — 승인 대기)
 
+> **상태: 승인·적용됨 (2026-12-14).** `.gitattributes` 마지막 줄 `public/models/*.glb -filter -diff -merge -text`.
+
 현재 `.gitattributes`는 `*.glb`를 전부 LFS로 추적한다. 아래 변경은 **적용하지 않았고**, 승인 후에만 반영한다.
 
 ## 문제

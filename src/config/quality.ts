@@ -17,5 +17,5 @@ export const QUALITY = {
   shadowMap: TIER === 'low' ? 512 : 1024,
   antialias: TIER === 'high',
   shadows: true,
-  fogFar: TIER === 'low' ? 110 : 150,
+  fogFar: 700, // upper bound; each chapter sets its own fog distance (see data/chapters.ts)
 }

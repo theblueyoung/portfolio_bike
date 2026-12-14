@@ -1,12 +1,17 @@
+import { tAtZ } from '../scene/path'
+
 export type Kind = 'city' | 'river' | 'hill' | 'palace' | 'harbor'
 export interface Chapter {
   id: string
-  /** journey progress (0..1) where the chapter begins */
+  /** world z (negative = forward) where the chapter begins; `start` (progress) is derived from it */
+  z: number
   start: number
   kind: Kind
-  sky: string
+  sky: string // horizon colour (also the fog colour base)
+  skyTop: string // zenith colour
   ground: string
   fog: string
+  fogFar: number
   palette: string[]
   crown: string
   /** building height range, spacing between buildings */
@@ -15,35 +20,37 @@ export interface Chapter {
   cam: { dist: number; height: number; fov: number; look?: number }
 }
 
-export const CHAPTERS: Chapter[] = [
-  { id: 'roots', start: 0, kind: 'city', sky: '#f4dcbc', ground: '#b9c98a', fog: '#f4dcbc',
-    palette: ['#ead9bd', '#d9b99b', '#e6c9a8', '#f1e6cf'], crown: '#7fae6a', h: [5, 11], spacing: 11,
+type Def = Omit<Chapter, 'start'>
+const defs: Def[] = [
+  { id: 'roots', z: 0, kind: 'city', sky: '#f6d5b2', skyTop: '#86aedb', ground: '#b4c48a', fog: '#f1d8bc', fogFar: 230,
+    palette: ['#e8dcc8', '#d8c3a5', '#ede3d0', '#cdb79a'], crown: '#6f9f63', h: [5, 11], spacing: 11,
     cam: { dist: 5.4, height: 2.7, fov: 52 } },
-  { id: 'ambition', start: 0.11, kind: 'city', sky: '#9fbbd8', ground: '#a7b0b8', fog: '#b4c8dc',
-    palette: ['#8fa8c4', '#b8c6d6', '#6f86a3', '#dde5ee'], crown: '#6c9a7c', h: [16, 46], spacing: 9,
-    cam: { dist: 6.2, height: 3.1, fov: 56, look: 2.6 } },
-  { id: 'change', start: 0.23, kind: 'river', sky: '#c4e0ee', ground: '#6fb0cf', fog: '#d3e9f2',
-    palette: ['#cfd8de'], crown: '#8cbf9c', h: [2, 4], spacing: 40,
-    cam: { dist: 6.8, height: 3.4, fov: 60, look: 1.4 } },
-  { id: 'diversity', start: 0.35, kind: 'city', sky: '#f0cdb3', ground: '#c9b38f', fog: '#f0d5c0',
-    palette: ['#e86f5a', '#f2b84b', '#5aa9a3', '#8e6fc0', '#f2e2c4'], crown: '#8dae5f', h: [4, 10], spacing: 8,
+  { id: 'ambition', z: -150, kind: 'city', sky: '#f1cbaa', skyTop: '#7a9fd0', ground: '#a3aaa8', fog: '#e8cdb6', fogFar: 260,
+    palette: ['#8ea6c0', '#b9c6d4', '#6f87a3', '#dde4ec', '#a2b3c4'], crown: '#6a9a78', h: [16, 46], spacing: 9,
+    cam: { dist: 6.2, height: 3.1, fov: 56, look: 2.4 } },
+  { id: 'change', z: -335, kind: 'river', sky: '#ffc08c', skyTop: '#6b90c8', ground: '#97a37a', fog: '#f3c6a2', fogFar: 640,
+    palette: ['#cfd8de'], crown: '#7fae78', h: [2, 4], spacing: 40,
+    cam: { dist: 6.6, height: 3.2, fov: 58, look: 1.7 } },
+  { id: 'diversity', z: -560, kind: 'city', sky: '#f4c7a2', skyTop: '#7ea3d0', ground: '#c4b08c', fog: '#ecceb4', fogFar: 240,
+    palette: ['#d9715d', '#e8b559', '#5f9f9a', '#8c72b5', '#eadbc2'], crown: '#85a85c', h: [4, 10], spacing: 8,
     cam: { dist: 5.2, height: 2.6, fov: 54 } },
-  { id: 'perspective', start: 0.47, kind: 'hill', sky: '#b9d3e6', ground: '#8fb67d', fog: '#cfe0ea',
+  { id: 'perspective', z: -760, kind: 'hill', sky: '#f2d3b4', skyTop: '#86add8', ground: '#8db37a', fog: '#e9d6c0', fogFar: 300,
     palette: ['#9aa89a', '#c9c2a8'], crown: '#4f8a5b', h: [2, 5], spacing: 26,
-    cam: { dist: 6.6, height: 3.8, fov: 60, look: 2.2 } },
-  { id: 'connection', start: 0.58, kind: 'city', sky: '#f2c9a0', ground: '#bfae8c', fog: '#f2d6b6',
-    palette: ['#f0a35e', '#e5c07b', '#d98e73', '#f6e3c0'], crown: '#93a85f', h: [6, 16], spacing: 7,
+    cam: { dist: 6.6, height: 3.8, fov: 60, look: 2.0 } },
+  { id: 'connection', z: -950, kind: 'city', sky: '#f0b98c', skyTop: '#6d8fcb', ground: '#bcab8c', fog: '#e8c4a0', fogFar: 230,
+    palette: ['#e89a58', '#dcb575', '#cf8a70', '#f0dfbc'], crown: '#93a85f', h: [6, 16], spacing: 7,
     cam: { dist: 5.0, height: 2.5, fov: 54 } },
-  { id: 'identity', start: 0.70, kind: 'palace', sky: '#e9d3c0', ground: '#c9b99a', fog: '#ecdccb',
+  { id: 'identity', z: -1130, kind: 'palace', sky: '#f1cfae', skyTop: '#80a6d3', ground: '#c6b898', fog: '#ebd3b8', fogFar: 260,
     palette: ['#b5524a', '#8b6b4a', '#d8c6a4'], crown: '#5f8f5a', h: [3, 6], spacing: 16,
-    cam: { dist: 6.0, height: 3.0, fov: 50, look: 1.9 } },
-  { id: 'beyond', start: 0.82, kind: 'harbor', sky: '#9fdcee', ground: '#4fb3c7', fog: '#bfeaf3',
+    cam: { dist: 6.0, height: 3.0, fov: 50, look: 1.8 } },
+  { id: 'beyond', z: -1290, kind: 'harbor', sky: '#c4e8f0', skyTop: '#5aaee0', ground: '#4fb3c7', fog: '#cdeaf0', fogFar: 320,
     palette: ['#f4f4f0', '#dfe9ee'], crown: '#6fbf8a', h: [3, 8], spacing: 22,
     cam: { dist: 6.8, height: 3.3, fov: 58, look: 1.7 } },
-  { id: 'mywork', start: 0.93, kind: 'harbor', sky: '#cbe6f0', ground: '#8cc9d6', fog: '#d9eef4',
+  { id: 'mywork', z: -1480, kind: 'harbor', sky: '#d9eef4', skyTop: '#7fc0e6', ground: '#8cc9d6', fog: '#dcf0f5', fogFar: 300,
     palette: ['#f4f4f0'], crown: '#6fbf8a', h: [2, 4], spacing: 40,
     cam: { dist: 5.8, height: 2.8, fov: 52 } },
 ]
+export const CHAPTERS: Chapter[] = defs.map((d) => ({ ...d, start: d.z === 0 ? 0 : tAtZ(d.z) }))
 
 export function chapterIndexAt(t: number): number {
   let idx = 0

@@ -5,13 +5,16 @@ import gsap from 'gsap'
 import { journey, useUi } from '../store/journey'
 import { chapterIndexAt } from '../data/chapters'
 import { envAt } from './env'
-import { pointAt, tangentAt, UP } from './path'
+import { pointAt, tangentAt, UP, SPEED_SCALE, T_END } from './path'
+import { skyUniforms } from './Sky'
+import { facadeUniforms, groundMaterial, SUN_DIR } from './materials'
 import { INTRO } from '../config/intro'
 
 /** Intro blend (1 = opening shot, 0 = ride camera), tweened by GSAP on Start. */
 export const intro = { mix: 1 }
 
-const V_MAX = 0.05 // progress/s  (~39 units/s on a ~780 unit path)
+const V_MAX = 0.05 * SPEED_SCALE // progress/s — constant world speed (~40 units/s) regardless of path length
+const STOP_ZONE = 0.04 // progress distance before the final stop where the bike eases to a halt
 const FRICTION = 2.4 // 1/s exponential decay of velocity when input stops
 const damp = (rate: number, dt: number) => 1 - Math.exp(-rate * dt)
 
@@ -21,7 +24,7 @@ const damp = (rate: number, dt: number) => 1 - Math.exp(-rate * dt)
  *    only heading, distance and height are smoothed, so turns and speed changes never snap or shake.
  */
 export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLight | null> }) {
-  const { camera, scene } = useThree()
+  const { camera, scene, gl } = useThree()
   const s = useMemo(() => ({
     p: new THREE.Vector3(), t: new THREE.Vector3(), st: new THREE.Vector3(0, 0, -1), up: new THREE.Vector3(),
     dir: new THREE.Vector3(), pos: new THREE.Vector3(), look: new THREE.Vector3(),
@@ -55,8 +58,11 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
       v = Math.max(-vmax, Math.min(vmax, v))
       v *= Math.exp(-(FRICTION + (Math.abs(v) < 0.004 ? 5 : 0)) * dt) // stronger friction on the tail → clean stop
       if (Math.abs(v) < 1e-4 && Math.abs(journey.impulse) < 1e-5) v = 0
+      // final stop: speed is capped proportionally to the remaining distance → smooth exponential halt at the portfolio plaza
+      const room = Math.max(0, T_END - journey.current)
+      if (v > 0) v = Math.min(v, (room * vmax) / STOP_ZONE)
       let pos = journey.current + v * dt
-      if (pos <= 0) { pos = 0; if (v < 0) v = 0 } else if (pos >= 1) { pos = 1; if (v > 0) v = 0 }
+      if (pos <= 0) { pos = 0; if (v < 0) v = 0 } else if (pos >= T_END - 1e-5) { pos = T_END; if (v > 0) v = 0 }
       journey.current = pos; journey.velocity = v
     }
     if (!journey.fast) journey.target = journey.current
@@ -94,21 +100,25 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
     }
     camera.position.copy(s.pos)
     camera.lookAt(s.look)
-    if (import.meta.env.DEV || location.search.includes('debug')) Object.assign(window as unknown as object, { __cam: camera, __scene: scene, __journey: journey })
+    if (import.meta.env.DEV || location.search.includes('debug')) Object.assign(window as unknown as object, { __cam: camera, __scene: scene, __gl: gl, __journey: journey })
 
     const pc = camera as THREE.PerspectiveCamera
     s.fov += (lerp(env.fov + (reduced ? 0 : s.speed * 4), INTRO.fov) - s.fov) * damp(4, dt)
     pc.fov = s.fov; pc.updateProjectionMatrix()
 
     // ---------- environment
-    ;(scene.background as THREE.Color).copy(env.sky)
-    ;(scene.fog as THREE.Fog).color.copy(env.fog)
-    const g = scene.getObjectByName('ground') as THREE.Mesh | undefined
-    if (g) (g.material as THREE.MeshStandardMaterial).color.copy(env.ground)
-    if (sun.current) {
-      sun.current.position.set(s.p.x + 22, 34, s.p.z + 14)
+    const fog = scene.fog as THREE.Fog
+    fog.color.copy(env.fog); fog.near = 35; fog.far = env.fogFar
+    skyUniforms.uTop.value.copy(env.skyTop); skyUniforms.uHorizon.value.copy(env.sky)
+    facadeUniforms.uSky.value.copy(env.sky); facadeUniforms.uNight.value = 0.28 + 0.25 * THREE.MathUtils.smoothstep(env.fogFar, 300, 600)
+    groundMaterial.color.copy(env.ground)
+    if (sun.current) { // one sun for the whole journey; the shadow frustum follows the bike
+      sun.current.position.copy(s.p).addScaledVector(SUN_DIR, 90)
       sun.current.target.position.copy(s.p); sun.current.target.updateMatrixWorld()
     }
+    // debug-only free camera for art-direction screenshots: window.__shot = { pos, look, fov }
+    const shot = (window as unknown as { __shot?: { pos: number[]; look: number[]; fov?: number } }).__shot
+    if (shot && location.search.includes('debug')) { camera.position.set(shot.pos[0], shot.pos[1], shot.pos[2]); camera.lookAt(shot.look[0], shot.look[1], shot.look[2]); if (shot.fov) { pc.fov = shot.fov; pc.updateProjectionMatrix() } }
     const ci = chapterIndexAt(tt + 0.012)
     if (ci !== s.ch) { s.ch = ci; useUi.getState().setChapter(ci) }
   }, -1)

@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 import { journey, useUi } from '../store/journey'
+import { SPEED_SCALE } from '../scene/path'
 
 /** Input adds velocity impulses (progress/s). Rig integrates them with friction → speed follows scroll speed, coasts to a stop. */
-const WHEEL_K = 0.00015 // per px of wheel delta
-const TOUCH_K = 0.0004 // per px of touch drag
-const KEY_DV = 0.02
+const WHEEL_K = 0.00015 * SPEED_SCALE // per px of wheel delta (scaled so world speed is path-length independent)
+const TOUCH_K = 0.0004 * SPEED_SCALE // per px of touch drag
+const KEY_DV = 0.02 * SPEED_SCALE
 
 export function useInput(enabled: boolean) {
   useEffect(() => {
