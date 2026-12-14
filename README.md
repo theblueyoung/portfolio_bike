@@ -5,7 +5,12 @@
 > 상세 기획은 `docs/DESIGN.md`, 진행 상황은 `docs/PROGRESS.md`, 작업 목록은 `docs/TODO.md`, 협업 규칙은 `CLAUDE.md` 참고.
 
 ## 시작하기
-스택 확정 전입니다. 확정 후 설치/실행/빌드 방법을 여기에 기록합니다.
+```bash
+npm install
+npm run dev      # 개발 서버 (필요할 때만)
+npm run build    # 타입체크 + 빌드 → dist/
+```
+스택: React, Vite, TypeScript, Three.js, React Three Fiber, drei, GSAP, i18next, zustand.
 
 ## 폴더 구조
 - `assets/source/` Blender 원본 (LFS)

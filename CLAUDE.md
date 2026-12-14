@@ -55,3 +55,20 @@ README.md(소개/실행), docs/PROGRESS.md(일정·진행), docs/TODO.md(작업 
 번역 대상: 인트로, 메뉴/버튼, 스크롤 안내, 장소별 챕터 제목, 스토리텔링 문구, About Me, Design Philosophy, Selected Works, 프로젝트 상세 설명, Skills, Contact, 로딩 화면, 오류 메시지.
 
 개발 규칙: 초기 스캐폴딩 단계부터 i18n 구조를 적용한다. 새 문자열은 en/ko를 **동시에** 추가한다.
+
+## 프로젝트 개요 (확정 기획)
+- 디자이너 Yooyoung Jeon, UX/UI & Interaction Designer. 글로벌 취업/프리랜서용 포트폴리오. 브랜드명/최종 타이틀 **미확정**(임시: 디자이너 이름).
+- 레퍼런스: sebastien-lempens.com (+ pixila.net 케이스). 에셋/디자인 복제 금지, 독자적인 한국 도시·캐릭터 제작. ⚠️ 클라우드 네트워크에서 두 사이트 접속 차단 → 직접 분석 불가 (로컬에서 분석하거나 호스트 허용 필요).
+- 컨셉: 분당 이매동 → 서울 명소 → 경복궁 → 세계(시드니). 자전거 = 활동성·도전·성장.
+- 챕터 9개: 01 Roots(이매동) 02 Ambition(강남) 03 Change(한강) 04 Diversity(이태원) 05 Perspective(남산) 06 Connection(명동) 07 Identity(경복궁) 08 Beyond Borders(시드니) 09 My Work.
+- **최우선**: 3인칭 후방 추적 카메라(캐릭터 뒤 약간 위, 캐릭터는 화면 중앙보다 아래), 휠 스크롤로 3D 공간 이동, 바퀴·페달 연동, 역방향 지원, 멈추면 자연 정지. 횡스크롤/정면 추적/2D 패럴랙스 대체 금지.
+- 아트: Stylized low-poly 미니어처 도시, 부드러운 그림자, 영화적 조명. 유치한 게임 그래픽 금지. 팔레트/캐릭터는 첫 프로토타입 확인 후 확정.
+- 성능: 맥북 8GB / 학원 PC 16GB·VRAM 3GB. 인스턴싱, 저해상도 텍스처, 챕터별 로딩, 로딩화면, Skip Journey, Selected Works 바로가기, 모바일, Reduced Motion.
+- 역할: Cloud=웹 개발/인터랙션, Local=Blender Python·에셋, ChatGPT=아트디렉션/기획, 사용자=승인/결정. 유료 서비스·결제는 사전 승인.
+- Blender 5.2.5 LTS (맥북 설치 완료, ChatGPT와 환경 설정 중). 클라우드는 임시 프리미티브 모델로 먼저 개발.
+
+## 코드 구조 / 규칙
+- `src/scene/` R3F 씬 (path 곡선, World 인스턴싱, Rider, Rig=스크롤 스무딩+카메라), `src/ui/` DOM UI, `src/store/journey.ts` (프레임 상태는 plain object, UI 상태는 zustand), `src/data/chapters.ts`, `src/data/projects.ts`.
+- 스크롤은 GSAP ScrollTrigger 대신 **가상 스크롤**(휠/터치/키 → `journey.target`, 지수 감쇠)로 구현. 이유: 페이지 스크롤이 필요 없고 역방향·자연 정지·Skip 구현이 단순. GSAP은 연출 트윈(인트로 카메라 등)에 사용.
+- 3D 안 텍스트는 우선 drei `Html` 오버레이(i18n 구독). 한글 폰트 용량 이슈 회피.
+- Selected Works는 `src/data/projects.ts`만 수정(추가/삭제/순서/공개여부/카테고리/태그/갤러리/링크/EN·KO). 상세는 해시 라우트 `#/works/<id>`. 관리자 페이지·DB 만들지 않음. 작업물 목록은 미확정.

@@ -42,3 +42,14 @@ src/store/journey.ts     # 자전거 위치·카메라·스크롤 진행률 (언
 ```
 - 언어 전환 UI: 인트로 우상단 EN/KR, 여정 중에는 고정 헤더/HUD에 유지.
 - 3D 텍스트: 번역 키로 참조, 언어 변경 시 텍스트만 갱신(씬 유지).
+
+## 확정 기획 요약
+CLAUDE.md의 '프로젝트 개요'와 동일. 챕터 9개(Roots→My Work), 후방 추적 카메라 최우선.
+
+## 카메라 설계 (구현됨)
+- 경로: `CatmullRomCurve3` 위를 arc-length 파라미터 t(0..1)로 이동. 카메라 = 위치 − 접선×dist + 위×height, 지수 감쇠 추적, 시선은 자전거 앞쪽 위(캐릭터가 중앙보다 아래).
+- 챕터별 dist/height/fov, 하늘·지면·안개 색을 경계에서 부드럽게 블렌딩(`scene/env.ts`).
+- 이동 속도에 따라 FOV/거리 미세 변화, Reduced Motion에서는 비활성.
+
+## 포트폴리오 콘텐츠 모델 (Selected Works)
+`src/data/projects.ts`: id, order, published, category, tags, cover, video?, gallery[], links{live,figma,github}, content{en,ko}{title,summary,body}. 현재는 임시 데이터 4개(1개 비공개).

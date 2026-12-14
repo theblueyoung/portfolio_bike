@@ -1,0 +1,28 @@
+import { create } from 'zustand'
+
+/** Hot per-frame state lives in a plain object (no React re-render). Independent of i18n. */
+export const journey = { target: 0, current: 0, fast: false, velocity: 0 }
+
+interface UiState {
+  started: boolean
+  ready: boolean
+  chapter: number
+  reduced: boolean
+  scrolled: boolean
+  setStarted: (v: boolean) => void
+  setReady: () => void
+  setChapter: (i: number) => void
+  setScrolled: () => void
+}
+
+export const useUi = create<UiState>((set) => ({
+  started: false,
+  ready: false,
+  chapter: 0,
+  reduced: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+  scrolled: false,
+  setStarted: (started) => set({ started }),
+  setReady: () => set({ ready: true }),
+  setChapter: (chapter) => set({ chapter }),
+  setScrolled: () => set({ scrolled: true }),
+}))
