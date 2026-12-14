@@ -1,6 +1,6 @@
-import { Component, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { Component, useLayoutEffect, useMemo, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useAnimations, useGLTF } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { crankAngle, wheelAngle } from './motion'
@@ -40,15 +40,19 @@ export function GlbCharacter({ path }: { path: string }) {
   // SkeletonUtils.clone rebinds SkinnedMesh to the cloned bones (plain scene.clone keeps pointing at the original skeleton)
   const obj = useMemo(() => { const c = cloneSkinned(scene); shadows(c); return c }, [scene])
   const clip = useMemo(() => pickPedalClip(animations), [animations])
-  const group = useRef<THREE.Group>(null!)
-  const { actions } = useAnimations(clip ? [clip] : [], group)
-  const action = clip ? actions[clip.name] : undefined
-  useEffect(() => { if (action) { action.play(); action.paused = true } }, [action])
-  useFrame(() => {
+  // Own mixer bound to the cloned skeleton. drei's useAnimations resolves its root from a ref that is still null on the
+  // first render, which left the clip bound to nothing (the legs never moved from the bind pose).
+  const mixer = useMemo(() => new THREE.AnimationMixer(obj), [obj])
+  const action = useMemo(() => (clip ? mixer.clipAction(clip) : undefined), [mixer, clip])
+  const pose = () => {
     if (!action || !clip) return
     action.time = THREE.MathUtils.euclideanModulo(-crankAngle() / (Math.PI * 2), 1) * clip.duration
-  })
-  return <group ref={group}><primitive object={obj} /></group>
+    mixer.update(0) // scrubbed by distance, never by wall-clock time
+  }
+  // initial pose before the first rendered frame (the intro shot shows the legs at crank angle 0, not the bind pose)
+  useLayoutEffect(() => { if (!action) return; action.play(); action.paused = true; pose(); return () => { mixer.stopAllAction(); mixer.uncacheRoot(obj) } }, [action]) // eslint-disable-line react-hooks/exhaustive-deps
+  useFrame(pose, -1)
+  return <primitive object={obj} />
 }
 
 /** If a GLB fails to load, fall back to the placeholder instead of crashing the scene. */
