@@ -1,6 +1,11 @@
 import { useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { pointAt, tangentAt, rightOf, yawOf, tAtZ } from './path'
+import { useGLTF } from '@react-three/drei'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { Suspense } from 'react'
+import { LANDMARKS } from '../config/models'
+import { Safe } from './rider/Glb'
 
 /**
  * Procedural placeholder landmarks per chapter (primitive geometry, shared materials).
@@ -22,6 +27,18 @@ function At({ z, off = 0, children }: { z: number; off?: number; children: React
     return [[p.x + r.x * off, 0, p.z + r.z * off] as [number, number, number], yawOf(tan)] as const
   }, [z, off])
   return <group position={pos} rotation={[0, yaw, 0]}>{children}</group>
+}
+
+/** Landmark GLB slot: renders the GLB when configured (falls back to the procedural placeholder on null / load error). */
+function LmGlb({ path, scale = 1 }: { path: string; scale?: number }) {
+  const { scene } = useGLTF(import.meta.env.BASE_URL + path)
+  const obj = useMemo(() => { const c = cloneSkinned(scene); c.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true } }); return c }, [scene])
+  return <primitive object={obj} scale={scale} />
+}
+function Slot({ k, children }: { k: keyof typeof LANDMARKS; children: ReactNode }) {
+  const cfg = LANDMARKS[k]
+  if (!cfg) return <>{children}</>
+  return <Safe fallback={<>{children}</>}><Suspense fallback={<>{children}</>}><LmGlb path={cfg.path} scale={cfg.scale} /></Suspense></Safe>
 }
 
 // local axes: +x = right of travel, -z = forward
@@ -75,10 +92,12 @@ const NamsanTower = () => (
   <>
     <mesh position={[0, -3, 0]} scale={[85, 42, 85]} material={mat('#79a86f')} receiveShadow castShadow><sphereGeometry args={[1, 16, 10]} /></mesh>
     <group position={[0, 36, 0]}>
+      <Slot k="namsan_tower">
       <mesh position={[0, 14, 0]} material={mat('#e6e2d8')} castShadow><cylinderGeometry args={[0.9, 1.6, 28, 10]} /></mesh>
       <mesh position={[0, 24, 0]} material={mat('#f1efe8')} castShadow><cylinderGeometry args={[4.2, 3, 2.4, 14]} /></mesh>
       <mesh position={[0, 26.4, 0]} material={mat('#bfd6e6')} castShadow><cylinderGeometry args={[3, 3, 1.4, 14]} /></mesh>
       <mesh position={[0, 35, 0]} material={mat('#e6e2d8')} castShadow><cylinderGeometry args={[0.15, 0.7, 15, 6]} /></mesh>
+      </Slot>
     </group>
   </>
 )
@@ -140,9 +159,11 @@ export default function Landmarks() {
       <At z={-1000} off={8.5}><Neon /></At>
       <At z={-1045} off={-8.5}><Neon /></At>
       {/* 07 Identity — Gwanghwamun gate */}
-      <At z={-1190}><Gate /></At>
+      <At z={-1190}><Slot k="geunjeongmun"><Gate /></Slot></At>
       {/* 08 Beyond Borders — Sydney */}
-      <At z={-1385} off={46}><Sails /></At>
+      <At z={-1385} off={46}><Slot k="opera_house"><Sails /></Slot></At>
+      {LANDMARKS.itaewon_shop && <At z={-640} off={8.5}><Slot k="itaewon_shop"><group /></Slot></At>}
+      {LANDMARKS.myeongdong_cathedral && <At z={-1075} off={-30}><Slot k="myeongdong_cathedral"><group /></Slot></At>}
       {[-1425, -1455].map((z, i) => <At key={z} z={z}><Arch r={i ? 15 : 17} tube={i ? 0.9 : 1.4} c="#c9d3da" /></At>)}
       {/* 09 My Work */}
       <At z={-1570} off={16}><Plaza /></At>

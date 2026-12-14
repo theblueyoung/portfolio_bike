@@ -23,3 +23,6 @@
 
 ## 확인 방법
 로드 실패 시 콘솔에 경고 후 자동으로 임시 모델로 대체됨.
+
+## Landmark GLB (2026-12-15)
+`public/models/landmark_<name>.glb`, ≤3 MB, ≤20k tris (`npm run check:models`). 슬롯은 `src/config/models.ts` `LANDMARKS`(null=절차적 placeholder 유지): `namsan_tower`, `geunjeongmun`, `opera_house`, `myeongdong_cathedral`, `itaewon_shop`. 원점=랜드마크 바닥 중심, 앞=-Z, 1유닛=1m, 카메라/조명 없음. 미승인 모델은 커밋 금지. 배치(z/off)와 `scale`은 Cloud가 조정.

@@ -9,6 +9,7 @@ const MB = 1024 * 1024
 const BUDGET = [
   [/^(character|rider)/i, 1.5 * MB, 10000],
   [/^bike/i, 0.5 * MB, 5000],
+  [/^landmark_/i, 3 * MB, 20000],
   [/^ch\d\d_/i, 3 * MB, Infinity],
   [/.*/, 3 * MB, Infinity],
 ]

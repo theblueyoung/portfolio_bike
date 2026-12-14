@@ -15,7 +15,7 @@ export default function Scene() {
   const setReady = useUi((u) => u.setReady)
   return (
     <Canvas
-      shadows
+      shadows="percentage"
       dpr={QUALITY.dpr}
       camera={{ fov: 52, near: 0.1, far: 1500, position: [0, 4, 8] }}
       gl={{ antialias: QUALITY.antialias, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
