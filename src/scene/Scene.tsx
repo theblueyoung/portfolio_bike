@@ -2,7 +2,7 @@ import { Suspense, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
 import World from './World'
-import Rider from './Rider'
+import Rider from './rider/Rider'
 import Rig from './Rig'
 import { useUi } from '../store/journey'
 

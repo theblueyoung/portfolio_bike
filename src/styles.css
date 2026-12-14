@@ -1,7 +1,7 @@
 :root { --ink: #1b1a1f; --paper: #fbf7ef; --accent: #e9496d; --glass: rgba(251,247,239,.82); }
 * { box-sizing: border-box; margin: 0; }
 html, body, #root { height: 100%; overflow: hidden; background: #f4dcbc; color: var(--ink); }
-body { font-family: 'Inter Variable', Inter, 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; touch-action: none; }
+body { font-family: 'Inter Variable', 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; /* Latin: Inter, Hangul: Pretendard (unicode-range fallback) */ -webkit-font-smoothing: antialiased; overscroll-behavior: none; touch-action: none; }
 html[lang='en'] body { letter-spacing: -0.01em; line-height: 1.5; }
 html[lang='ko'] body { letter-spacing: -0.02em; line-height: 1.65; word-break: keep-all; overflow-wrap: break-word; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }

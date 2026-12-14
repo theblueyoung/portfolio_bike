@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 
 /** Hot per-frame state lives in a plain object (no React re-render). Independent of i18n. */
-export const journey = { target: 0, current: 0, fast: false, velocity: 0 }
+/** current: position 0..1, velocity: progress/s (signed), impulse: pending velocity from input, target/fast: only for Skip Journey. */
+export const journey = { target: 0, current: 0, fast: false, velocity: 0, impulse: 0 }
 
 interface UiState {
   started: boolean

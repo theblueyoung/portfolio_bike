@@ -16,7 +16,7 @@ export default function Hud() {
     return () => cancelAnimationFrame(raf)
   }, [])
   const c = CHAPTERS[chapter]
-  const skip = () => { journey.fast = true; journey.target = CHAPTERS[CHAPTERS.length - 1].start + 0.01 }
+  const skip = () => { journey.impulse = 0; journey.velocity = 0; journey.fast = true; journey.target = CHAPTERS[CHAPTERS.length - 1].start + 0.01 }
   return (
     <>
       <div className="hud-chapter" key={c.id}>

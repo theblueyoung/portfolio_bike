@@ -1,22 +1,26 @@
 import { useEffect } from 'react'
 import { journey, useUi } from '../store/journey'
 
-/** Virtual scroll: wheel / touch / keys drive journey.target (supports reverse). */
+/** Input adds velocity impulses (progress/s). Rig integrates them with friction → speed follows scroll speed, coasts to a stop. */
+const WHEEL_K = 0.00015 // per px of wheel delta
+const TOUCH_K = 0.0004 // per px of touch drag
+const KEY_DV = 0.02
+
 export function useInput(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return
-    const push = (d: number) => {
-      journey.fast = false
-      journey.target = Math.min(1, Math.max(0, journey.target + d))
+    const push = (dv: number) => {
+      if (journey.fast) { journey.fast = false; journey.velocity = 0 } // user input cancels Skip
+      journey.impulse += dv
       if (!useUi.getState().scrolled) useUi.getState().setScrolled()
     }
-    const wheel = (e: WheelEvent) => { e.preventDefault(); const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; push(Math.max(-300, Math.min(300, dy)) / 14000) }
+    const wheel = (e: WheelEvent) => { e.preventDefault(); const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY; push(Math.max(-400, Math.min(400, dy)) * WHEEL_K) }
     let ty = 0
     const ts = (e: TouchEvent) => { ty = e.touches[0].clientY }
-    const tm = (e: TouchEvent) => { e.preventDefault(); const y = e.touches[0].clientY; push((ty - y) / 2600); ty = y }
+    const tm = (e: TouchEvent) => { e.preventDefault(); const y = e.touches[0].clientY; push((ty - y) * TOUCH_K); ty = y }
     const key = (e: KeyboardEvent) => {
-      if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); push(0.012) }
-      else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); push(-0.012) }
+      if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); push(KEY_DV) }
+      else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); push(-KEY_DV) }
     }
     window.addEventListener('wheel', wheel, { passive: false })
     window.addEventListener('touchstart', ts, { passive: true })
