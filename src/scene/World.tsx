@@ -4,7 +4,7 @@ import { Html } from '@react-three/drei'
 import { useTranslation } from 'react-i18next'
 import { CHAPTERS, chapterIndexAt } from '../data/chapters'
 import { LENGTH, pointAt, tangentAt, rightOf, yawOf, T_END } from './path'
-import Landmarks from './Landmarks'
+import Landmarks, { cathedralPose } from './Landmarks'
 import HanRiver from './HanRiver'
 import Inst, { xf, type InstItem } from './Inst'
 import Glow from './Glow'
@@ -55,6 +55,13 @@ function build() {
   const samples: [number, number][] = []
   for (let d = 0; d < LENGTH; d += 3) { pointAt(d / LENGTH, p); samples.push([p.x, p.z]) }
   const clearOfRoad = (x: number, z: number, radius: number) => { const lim = edge + 2.5 + radius; const l2 = lim * lim; for (const [sx, sz] of samples) { const dx = sx - x, dz = sz - z; if (dx * dx + dz * dz < l2) return false } return true }
+  // keep the Myeongdong Cathedral's spire in view: no tall generic building within 12 m of the sight line (rider at Connection entry -> cathedral), nor on its footprint
+  const sightBlocked = (x: number, z: number, h: number) => {
+    if (h < 7) return false
+    const ax = cathedralPose.from.x, az = cathedralPose.from.z, bx = cathedralPose.x, bz = cathedralPose.z
+    const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)))
+    return Math.hypot(x - (ax + vx * k), z - (az + vz * k)) < (k > 0.9 ? 30 : 12)
+  }
   for (let d = 8; d < LENGTH - 8; d += 1) {
     const t = d / LENGTH, ch = CHAPTERS[chapterIndexAt(t)]
     pointAt(t, p); tangentAt(t, tan); rightOf(tan, r)
@@ -79,11 +86,11 @@ function build() {
         const off = edge + 3 + dep / 2 + rand() * 4
         const col = C(ch.palette[Math.floor(rand() * ch.palette.length)])
         const bx = p.x + r.x * side * off, bz = p.z + r.z * side * off
-        if (!clearOfRoad(bx, bz, Math.max(w, dep) * 0.62)) continue
+        if (!clearOfRoad(bx, bz, Math.max(w, dep) * 0.62) || sightBlocked(bx, bz, h)) continue
         buildings.push({ m: xf(bx, h / 2, bz, w, h, dep, yaw), c: col })
         if ((ch.kind === 'city' || ch.kind === 'river') && h > 12 && rand() < 0.7) { // second row for depth
           const h2 = h * (0.6 + rand() * 0.7), o2 = off + 14 + rand() * 6
-          if (clearOfRoad(p.x + r.x * side * o2, p.z + r.z * side * o2, Math.max(w, dep) * 0.7)) buildings.push({ m: xf(p.x + r.x * side * o2, h2 / 2, p.z + r.z * side * o2, w + 2, h2, dep + 2, yaw), c: C(ch.palette[Math.floor(rand() * ch.palette.length)]) })
+          if (clearOfRoad(p.x + r.x * side * o2, p.z + r.z * side * o2, Math.max(w, dep) * 0.7) && !sightBlocked(p.x + r.x * side * o2, p.z + r.z * side * o2, h2)) buildings.push({ m: xf(p.x + r.x * side * o2, h2 / 2, p.z + r.z * side * o2, w + 2, h2, dep + 2, yaw), c: C(ch.palette[Math.floor(rand() * ch.palette.length)]) })
         }
       }
     }

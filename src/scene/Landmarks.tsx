@@ -114,6 +114,13 @@ function NamsanAnchor() {
   }, [])
   return <group position={pos}><NamsanTower /></group>
 }
+/** Myeongdong Cathedral: seen from the Connection entry, 25 deg off the heading, 180 m ahead (PM directive). Faces the approaching rider (glTF front = +Z). */
+export const CATHEDRAL = { fromZ: -950, dist: 180, bearing: -25 }
+export const cathedralPose = (() => {
+  const t = tAtZ(CATHEDRAL.fromZ), p = pointAt(t), tan = tangentAt(t), r = rightOf(tan), a = (CATHEDRAL.bearing * Math.PI) / 180
+  const x = p.x + (tan.x * Math.cos(a) + r.x * Math.sin(a)) * CATHEDRAL.dist, z = p.z + (tan.z * Math.cos(a) + r.z * Math.sin(a)) * CATHEDRAL.dist
+  return { x, z, yaw: Math.atan2(p.x - x, p.z - z), from: { x: p.x, z: p.z } }
+})()
 const NeonUnit = ({ i }: { i: number }) => {
   const colors = ['#ff4d6d', '#ffd23f', '#3ddc97', '#4cc9f0', '#b980f0']
   const c = colors[i % colors.length]
@@ -172,7 +179,7 @@ export default function Landmarks() {
       {/* 08 Beyond Borders — Sydney */}
       <At z={-1385} off={46}><Slot k="opera_house"><Sails /></Slot></At>
       {LANDMARKS.itaewon_shop && <At z={-640} off={8.5}><Slot k="itaewon_shop"><group /></Slot></At>}
-      {LANDMARKS.myeongdong_cathedral && <At z={-1075} off={-30}><Slot k="myeongdong_cathedral"><group /></Slot></At>}
+      {LANDMARKS.myeongdong_cathedral && <group position={[cathedralPose.x, 0, cathedralPose.z]} rotation={[0, cathedralPose.yaw, 0]}><Slot k="myeongdong_cathedral"><group /></Slot></group>}
       {[-1425, -1455].map((z, i) => <At key={z} z={z}><Arch r={i ? 15 : 17} tube={i ? 0.9 : 1.4} c="#c9d3da" /></At>)}
       {/* 09 My Work */}
       <At z={-1570} off={16}><Plaza /></At>

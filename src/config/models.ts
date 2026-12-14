@@ -20,7 +20,7 @@ export const LANDMARKS: Record<'namsan_tower' | 'geunjeongmun' | 'opera_house' |
   // (PM-approved, applies to this landmark only) and the slot origin sits at NAMSAN.hillY = 34 (hill top). Connect as { path: 'models/landmark_namsan_tower.glb', scale: 0.45 }.
   namsan_tower: { path: 'models/landmark_namsan_tower.glb', scale: 0.45 },
   geunjeongmun: { path: 'models/landmark_geunjeongmun.glb', scale: 1 },          // 07 Identity — gate spanning the road (road passes under y≈5)
-  opera_house: null,           // 08 Beyond Borders — Sydney harbour
-  myeongdong_cathedral: null,  // 06 Connection — placed beside the road (left)
-  itaewon_shop: null,          // 04 Diversity — shop module (replaces the shop row's first unit)
+  opera_house: { path: 'models/landmark_opera_house.glb', scale: 1 },           // 08 Beyond Borders — Sydney harbour
+  myeongdong_cathedral: { path: 'models/landmark_myeongdong_cathedral.glb', scale: 1 },  // 06 Connection — placed beside the road (left)
+  itaewon_shop: { path: 'models/landmark_itaewon_shop.glb', scale: 1 },          // 04 Diversity — shop module (replaces the shop row's first unit)
 }

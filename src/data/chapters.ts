@@ -37,7 +37,7 @@ const defs: Def[] = [
   { id: 'perspective', z: -760, kind: 'hill', sky: '#f2d3b4', skyTop: '#86add8', ground: '#8db37a', fog: '#e9d6c0', fogFar: 700,
     palette: ['#9aa89a', '#c9c2a8'], crown: '#4f8a5b', h: [2, 5], spacing: 26,
     cam: { dist: 6.6, height: 3.8, fov: 60, look: 2.0 } },
-  { id: 'connection', z: -950, kind: 'city', sky: '#f0b98c', skyTop: '#6d8fcb', ground: '#bcab8c', fog: '#e8c4a0', fogFar: 230,
+  { id: 'connection', z: -950, kind: 'city', sky: '#f0b98c', skyTop: '#6d8fcb', ground: '#bcab8c', fog: '#e8c4a0', fogFar: 320,
     palette: ['#e89a58', '#dcb575', '#cf8a70', '#f0dfbc'], crown: '#93a85f', h: [6, 16], spacing: 7,
     cam: { dist: 5.0, height: 2.5, fov: 54 } },
   { id: 'identity', z: -1130, kind: 'palace', sky: '#f1cfae', skyTop: '#80a6d3', ground: '#c6b898', fog: '#ebd3b8', fogFar: 260,
