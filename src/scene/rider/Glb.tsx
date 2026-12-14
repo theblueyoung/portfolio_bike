@@ -51,7 +51,7 @@ export function GlbCharacter({ path }: { path: string }) {
   }
   // initial pose before the first rendered frame (the intro shot shows the legs at crank angle 0, not the bind pose)
   useLayoutEffect(() => { if (!action) return; action.play(); action.paused = true; pose(); return () => { mixer.stopAllAction(); mixer.uncacheRoot(obj) } }, [action]) // eslint-disable-line react-hooks/exhaustive-deps
-  useFrame(pose, -1)
+  useFrame(pose) // priority 0: must run after Rig (-1), which advances journey.current
   return <primitive object={obj} />
 }
 
