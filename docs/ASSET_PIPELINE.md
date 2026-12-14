@@ -1,8 +1,10 @@
 # 3D 에셋 제작 기준 (제안, 2026-12-14)
 
+> Cloud의 `docs/MODEL_CONTRACT.md`(claude 브랜치)와 다른 점, 합의 요청은 `CLOUD_HANDOFF.md`를 먼저 읽는다.
+
 에셋 작업 브랜치: `assets/3d-production`. 아래 수치와 배치 방식은 **Cloud 세션·사용자 합의 전의 제안**이며, 실기기 측정 전이다.
 캐릭터 외형과 그래픽 스타일은 **미확정**이다. 지나치게 여성스럽거나 유아적인 캐릭터는 만들지 않는다.
-(현재 `src/scene/Rider.tsx`의 임시 라이더는 긴 머리의 여성형 플레이스홀더다. 최종 방향으로 간주하지 않는다.)
+(웹의 임시 캐릭터는 중성 마네킹이며 최종 디자인이 아니다.)
 
 ## 1. 폴더와 담당
 
@@ -49,6 +51,8 @@ ASCII만 사용. 웹 코드가 이름으로 찾으므로 합의 후 바꾸지 �
 `action.time = THREE.MathUtils.euclideanModulo(-crankAngle / (2 * Math.PI), 1) * clip.duration`
 
 ## 4. 최적화 예산
+
+> 캐릭터는 ≤ 10,000 삼각형, ≤ 1.5 MB 재검토안이 있다(`CHARACTER_PLAN.md`, 승인 전).
 
 대상: MacBook M3 8GB(통합 메모리), 학원 PC VRAM 3GB.
 
