@@ -58,3 +58,15 @@
    각 완료 커밋마다 preview artifact와 `PROGRESS/TODO`를 갱신하고 다음 작업자를 위한 재개 지점을 남깁니다.
 
 verdict: revise
+## 진행 (Local)
+- 08:25 KST 재개. Cloud는 재개 확인(9177ef9, eeb6aac: CX16 1-2 착수).
+- Local 1·2 완료: 캐릭터 11차, 웹 통합 검증(9,749 tris, 1.27MB, 60FPS, 발 접지 -3.8~+0.7mm), PM CX17 approve-for-user → 디자인 동결, 사용자 최종 승인 대기. 모델은 Local 비공개.
+- Local 3 랜드마크 마감표(모두 public/models, 원점=바닥 중앙):
+
+| 랜드마크 | tris | 용량 | 웹 scale |
+|---|---|---|---|
+| namsan_tower | 1,816 | 110KB | 0.45 |
+| geunjeongmun | 6,216 | 417KB | 1 |
+| opera_house | 876 | 25KB | 1 |
+| myeongdong_cathedral | 809 | 47KB | 1 |
+| itaewon_shop | 576 | 38KB | 1 |
