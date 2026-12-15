@@ -66,7 +66,7 @@ function skyline() {
     }
   }
   // north bank (ahead): mid-rise Seoul with clustered towers
-  row(ZN - 44, -1, 8, 10, 26, 0.07, [55, 125], (x, z) => Math.abs(x - BX) < 34 || onRoad(x, z), 0.6)
+  row(ZN - 44, -1, 8, 10, 26, 0.07, [55, 125], (x, z) => Math.abs(x - BX) < 34 || onRoad(x, z) || (z < -600 && onRoad(x, z, 70)), 0.6) // beyond the first rows keep a wide view corridor around the (tightened) road so Namsan stays visible
   // south bank (behind): Gangnam — denser, taller, different district phase
   row(ZS + 44, +1, 8, 16, 34, 0.11, [75, 175], (x, z) => (Math.abs(x - BX) < 64 && z > -380) || onRoad(x, z), 2.4)
   // Lotte-World-Tower-like tapered landmark

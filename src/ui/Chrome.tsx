@@ -46,7 +46,7 @@ export default function Chrome() {
               {CHAPTERS.map((ch, i) => (
                 <li key={ch.id}>
                   <button ref={i === 0 ? first : undefined} className={started && i === chapter ? 'on' : ''} onClick={() => { jumpTo(ch.start + 0.004); close() }}>
-                    <b>{pad(i)}</b>{t(`chapters:${ch.id}.title`)}
+                    <b>{pad(i)}</b><span className="mt">{t(`chapters:${ch.id}.title`)}<small>{t(`chapters:${ch.id}.place`)}</small></span>
                   </button>
                 </li>
               ))}

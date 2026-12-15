@@ -136,3 +136,6 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .menu-scrim { z-index: 30; }
 @media (max-width: 560px) { .lang { right: 70px; } .scroll-cue { left: 16px; transform: none; } .intro-top { padding-top: 64px; } }
 @media (prefers-reduced-motion: reduce) { .mouse i { animation: none !important; opacity: 1; transform: translateY(3px); } .scroll-cue { animation: none !important; } }
+
+.menu ol button .mt { display: grid; gap: 1px; } .menu ol button .mt small { font-size: 12px; font-weight: 500; letter-spacing: 0; opacity: .6; }
+@media (max-height: 520px) { .menu { padding-top: 70px; } .menu-scrim { align-items: stretch; } .menu { height: 100%; max-height: none; border-radius: 0; } }

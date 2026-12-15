@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber'
 import { journey } from '../store/journey'
 import { useTranslation } from 'react-i18next'
 import { CHAPTERS, chapterIndexAt } from '../data/chapters'
-import { LENGTH, pointAt, tangentAt, rightOf, yawOf, T_END } from './path'
+import { zMap, LENGTH, pointAt, tangentAt, rightOf, yawOf, T_END } from './path'
 import Landmarks, { cathedralPose } from './Landmarks'
 import HanRiver from './HanRiver'
 import Inst, { xf, type InstItem } from './Inst'
@@ -15,7 +15,7 @@ import { facadeMaterial, mat } from './materials'
 export const ROAD_W = 8
 const SIDEWALK = 2.4
 const BRIDGE_Z: [number, number] = [-502, -348] // generic props are skipped over the river crossing
-const CLEAR_Z: [number, number][] = [[-1218, -1162], [-62, -28], [-128, -84]] // landmark staging: no generic buildings
+const CLEAR_Z: [number, number][] = [[zMap(-1218), zMap(-1162)], [-62, -28], [-128, -84]] // landmark staging: no generic buildings
 
 function rng(seed: number) {
   return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
