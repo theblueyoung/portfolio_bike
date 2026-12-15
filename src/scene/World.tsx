@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import * as THREE from 'three'
 import { Html } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
+import { journey } from '../store/journey'
 import { useTranslation } from 'react-i18next'
 import { CHAPTERS, chapterIndexAt } from '../data/chapters'
 import { LENGTH, pointAt, tangentAt, rightOf, yawOf, T_END } from './path'
@@ -117,9 +119,17 @@ function Signs() {
   // "Attempted to synchronously unmount a root while React was already rendering" in dev.
   const [on, setOn] = useState(false)
   useEffect(() => { const id = setTimeout(() => setOn(true), 0); return () => clearTimeout(id) }, [])
+  // only signs within ~110 m of the rider are mounted, so distant ones never show up as white specks above the skyline (also fewer DOM nodes)
+  const [near, setNear] = useState<number[]>([])
+  useFrame(() => {
+    const n: number[] = []
+    CHAPTERS.forEach((c, i) => { if (Math.abs(journey.current - (c.start + 0.008)) * LENGTH < 110) n.push(i) })
+    setNear((o) => (o.length === n.length && o.every((v, k) => v === n[k]) ? o : n))
+  })
   if (!on) return null
   return <>
     {CHAPTERS.map((c, i) => {
+      if (!near.includes(i)) return null
       const pt = pointAt(c.start + 0.008), tan = tangentAt(c.start + 0.008), r = rightOf(tan)
       return (
         <group key={c.id} position={[pt.x + r.x * 15, 4.4, pt.z + r.z * 15]}>

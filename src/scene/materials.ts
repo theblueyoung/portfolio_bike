@@ -48,6 +48,21 @@ export function makeFacadeMaterial() {
           vec3 glass_ = mix(vec3(0.15, 0.22, 0.32), uSky * 0.85, smoothstep(4.0, 90.0, vFW.y) * 0.55);
           glass_ *= 0.9 + 0.2 * id_;
           diffuseColor.rgb = mix(diffuseColor.rgb, glass_, win_ * 0.93);
+          if (uv_.y < 1.0) {                                       // ground-floor shopfronts: glazing + awning + door, so low-rise blocks aren't plain boxes
+            float us_ = dot(vFW, td_) / 3.2; float sx_ = fract(us_); float sy_ = uv_.y; vec2 sc_ = vec2(floor(us_), 0.0);
+            float sh_ = hash21(sc_ + floor(vFW.xz * 0.21));
+            float saa_ = smoothstep(0.25, 0.7, fwidth(us_));
+            float glaze_ = step(0.08, sx_) * step(sx_, 0.92) * step(0.1, sy_) * step(sy_, 0.6);
+            float door_ = step(0.55, sh_) * step(0.38, sx_) * step(sx_, 0.62) * step(sy_, 0.6);
+            float awn_ = step(0.64, sy_) * step(sy_, 0.84);
+            float stripe_ = step(0.5, fract(us_ * 3.0));
+            vec3 awc_ = sh_ < 0.25 ? vec3(0.78, 0.25, 0.22) : (sh_ < 0.5 ? vec3(0.18, 0.45, 0.42) : (sh_ < 0.75 ? vec3(0.9, 0.65, 0.2) : vec3(0.3, 0.3, 0.5)));
+            vec3 shop_ = diffuseColor.rgb;
+            shop_ = mix(shop_, vec3(0.13, 0.17, 0.21), glaze_ * 0.9);
+            shop_ = mix(shop_, vec3(0.2, 0.14, 0.1), door_);
+            shop_ = mix(shop_, mix(awc_, awc_ * 1.25 + 0.12, stripe_), awn_);
+            diffuseColor.rgb = mix(shop_, diffuseColor.rgb * 0.92, saa_);
+          }
           diffuseColor.rgb *= 0.97 - 0.05 * f_.y * (1.0 - win_);   // subtle floor-slab shading
           diffuseColor.rgb *= 1.0 - 0.14 * step(0.45, fn_.x) * step(0.5, hash21(vec2(base_.g * 77.0, 3.0)));   // some buildings get a darker corner face
         } else {
