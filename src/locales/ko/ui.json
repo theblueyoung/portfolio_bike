@@ -22,5 +22,7 @@
   "portfolio": "포트폴리오",
   "of": "/",
   "explore": "작업 보기",
+  "scrollCue": "스크롤",
+  "scrollCueLabel": "스크롤하여 달리기",
   "hintKeys": "스크롤 · ↑ ↓ 키"
 }

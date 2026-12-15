@@ -1,5 +1,5 @@
 import { journey } from '../../store/journey'
-import { LENGTH } from '../path'
+import { LENGTH, baseProgress } from '../path'
 import { WHEEL_RADIUS } from '../../config/models'
 
 /** Distance travelled (scene units) — wheels and pedals derive from it, so reverse spins backwards. */
@@ -25,8 +25,8 @@ export const restBlend = () => { const x = st.rest; return x * x * (3 - 2 * x) }
 export const lean = () => STANCE.LEAN * restBlend()
 const wrapPi = (a: number) => a - Math.PI * 2 * Math.round(a / (Math.PI * 2))
 
-/** crank angle actually shown = distance-based angle + a persistent offset (so entering / leaving the stance never pops) */
-export const crankAngle = () => -travelled() * CRANK_PER_UNIT + st.crankOffset
+
+export const crankAngle = () => -baseProgress(journey.current) * LENGTH * CRANK_PER_UNIT + st.crankOffset // base-pace distance: the crank rate stays calm in the fast (empty) stretches
 
 /** Call once per frame after journey.current/velocity are updated. `active` is false on the intro shot. */
 export function stepStance(dt: number, vmax: number, active: boolean, reduced: boolean) {

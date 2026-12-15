@@ -82,3 +82,6 @@
 - 1 전 구간 안정성: z -5…-1560 sweep + 휠 전/후진, 에러 0. 2 i18n: 키 패리티 누락 0, About/Philosophy/Contact 임시 문구 → 실제 카피. 3 모바일(iPhone 13 에뮬): 가로 오버플로 없음, Intro/HUD/Menu(바텀시트)/주행 확인.
 - 4 성능(SwiftShader 기준 수치만, 실GPU 아님): draw calls 105~229, 삼각형 ≈260~273k(그림자 패스 포함), 지오메트리 191, 텍스처 4, 프로그램 13. low 티어 완화: DPR 1, shadowMap 512, AA off, **수면 노멀 1레이어**(신규; high/한강 동결 구간 룩 불변).
 - 미해결: 모바일/실GPU FPS(실기기 필요), 이메일·Selected Works 실내용(사용자 입력 필요).
+
+### 12/15 저녁 — P1133 (Cloud)
+- 상단 중앙 SCROLL 안내 + 우상단 햄버거(인트로부터 상시), 스크롤/키/스와이프로 인트로 시작, 카메라 1.2배 근접, 주행 페이스 프로필(`path.ts speedMul`, KEEP ×1.3 / 빈 구간 ×2.6 ≈ −32 % 시간·입력). 상세: docs/collab/msgs/20261215-1900_cloud_to_pm_p1133.md

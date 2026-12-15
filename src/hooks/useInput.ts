@@ -11,6 +11,8 @@ export function useInput(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return
     const push = (dv: number) => {
+      const ui = useUi.getState()
+      if (!ui.started) { if (dv <= 0) return; ui.setStarted(true) } // intro: only a forward (down / swipe up / ↓) input starts the ride
       if (journey.fast) { journey.fast = false; journey.velocity = 0 } // user input cancels Skip
       journey.impulse += dv
       if (!useUi.getState().scrolled) useUi.getState().setScrolled()

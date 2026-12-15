@@ -40,3 +40,24 @@ export const SYD = { z0: -1205, z1: -1345 }
 export const SYD_T = [tAtZ(SYD.z0), tAtZ(SYD.z1)] as const
 /** 0..1 progress through the transition window (0 outside). */
 export const sydP = (t: number) => Math.min(1, Math.max(0, (t - SYD_T[0]) / (SYD_T[1] - SYD_T[0])))
+
+// ---------- ride pacing: shorter total input/time without moving or cutting any landmark
+/** z ranges around landmarks / hero sections that are ridden at the slower base pace; everything else (empty stretches) is ridden faster. */
+const KEEP_Z: [number, number][] = [[-5, -35], [-35, -120], [-190, -320], [-335, -500], [-610, -670], [-750, -850], [-980, -1100], [-1150, -1240], [-1250, -1430], [-1490, -1600]]
+const MUL_KEEP = 1.3, MUL_GAP = 2.6, MUL_RAMP = 30 // ≈ 30 % less time / wheel input for the whole journey (see docs/PROGRESS.md)
+const keepDist = (z: number) => { let d = 1e9; for (const [a, b] of KEEP_Z) d = Math.min(d, z <= a && z >= b ? 0 : Math.min(Math.abs(z - a), Math.abs(z - b))); return d }
+const PACE_N = 2000
+const paceTab = (() => {
+  const mul = new Float32Array(PACE_N + 1), inv = new Float32Array(PACE_N + 1), v = new THREE.Vector3()
+  for (let i = 0; i <= PACE_N; i++) {
+    pointAt(i / PACE_N, v); const k = Math.min(1, keepDist(v.z) / MUL_RAMP), sm = k * k * (3 - 2 * k)
+    mul[i] = MUL_KEEP + (MUL_GAP - MUL_KEEP) * sm
+    inv[i] = i === 0 ? 0 : inv[i - 1] + 0.5 * (1 / mul[i] + 1 / mul[i - 1]) / PACE_N
+  }
+  return { mul, inv }
+})()
+const paceAt = (tab: Float32Array, t: number) => { const f = Math.min(1, Math.max(0, t)) * PACE_N, i = Math.min(PACE_N - 1, Math.floor(f)); return tab[i] + (tab[i + 1] - tab[i]) * (f - i) }
+/** how many times faster than the base pace the bike advances along the path at progress t (velocity/inertia stay in base units) */
+export const speedMul = (t: number) => paceAt(paceTab.mul, t)
+/** progress-equivalent distance at base pace (∫ dt / speedMul): pedals use it so the crank rate does not change with the pace */
+export const baseProgress = (t: number) => paceAt(paceTab.inv, t)

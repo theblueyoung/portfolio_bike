@@ -10,7 +10,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 html[lang='ko'] .eyebrow { letter-spacing: .06em; }
 .ghost { padding: 9px 14px; border-radius: 999px; background: var(--glass); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; text-decoration: none; color: inherit; }
 .ghost:hover { background: #fff; }
-.lang { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; z-index: 30; display: flex; padding: 3px; border-radius: 999px; background: var(--glass); backdrop-filter: blur(8px); }
+.lang { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 72px; z-index: 30; display: flex; padding: 3px; border-radius: 999px; background: var(--glass); backdrop-filter: blur(8px); }
 .lang button { padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
 .lang button.on { background: var(--ink); color: #fff; }
 
@@ -26,7 +26,7 @@ html[lang='ko'] .eyebrow { letter-spacing: .06em; }
 html[lang='ko'] .hud-chapter h2 { letter-spacing: -.04em; line-height: 1.2; }
 .hud-chapter p { font-size: 15px; max-width: 34ch; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
-.hud-actions { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 120px; z-index: 20; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 150px); }
+.hud-actions { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 178px; z-index: 20; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 340px); }
 .hint { position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%); z-index: 10; font-size: 13px; padding: 8px 14px; border-radius: 999px; background: var(--glass); animation: bob 1.8s ease-in-out infinite; pointer-events: none; white-space: nowrap; }
 @keyframes bob { 50% { transform: translate(-50%, 6px) } }
 .progress { position: fixed; left: clamp(16px, 4vw, 56px); right: clamp(16px, 4vw, 56px); bottom: max(22px, env(safe-area-inset-bottom)); height: 3px; background: rgba(27,26,31,.18); z-index: 10; border-radius: 3px; }
@@ -61,7 +61,7 @@ html[lang='ko'] .hud-chapter h2 { letter-spacing: -.04em; line-height: 1.2; }
 .error { position: fixed; inset: 0; z-index: 200; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: var(--paper); }
 
 @media (max-width: 720px) {
-  .hud-actions { right: 16px; top: 64px; max-width: calc(100vw - 32px); }
+  .hud-actions { right: 16px; top: 72px; max-width: calc(100vw - 32px); }
   .hud-chapter { top: 112px; }
   .hud-chapter p { font-size: 14px; }
 }
@@ -122,3 +122,17 @@ html[lang='ko'] .intro p { max-width: 24ch; }
 
 /* keyboard focus: visible ring on every interactive control */
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #e94b6e; outline-offset: 3px; }
+
+/* top-centre SCROLL cue + hamburger (always visible once loading ends) */
+.scroll-cue { position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 22; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px 0 14px; border-radius: 999px; background: rgba(27,26,31,.42); backdrop-filter: blur(10px); color: #fff; pointer-events: none; animation: rise .6s .3s backwards; }
+.scroll-cue-text { font-size: 12px; font-weight: 700; letter-spacing: .22em; } html[lang='ko'] .scroll-cue-text { letter-spacing: .08em; font-size: 13px; }
+.mouse { position: relative; width: 20px; height: 30px; border: 2px solid #fff; border-radius: 12px; display: block; }
+.mouse i { position: absolute; left: 50%; top: 5px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: #fff; animation: wheel 1.6s ease-in-out infinite; }
+@keyframes wheel { 0% { opacity: 0; transform: translateY(-2px) } 30% { opacity: 1 } 100% { opacity: 0; transform: translateY(9px) } }
+.burger { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; z-index: 31; width: 46px; height: 46px; border-radius: 50%; display: grid; place-content: center; gap: 5px; background: rgba(27,26,31,.55); backdrop-filter: blur(10px); }
+.burger span { display: block; width: 20px; height: 2px; border-radius: 2px; background: #fff; transition: transform .25s, opacity .2s; }
+.burger.on span:nth-child(1) { transform: translateY(7px) rotate(45deg); } .burger.on span:nth-child(2) { opacity: 0; } .burger.on span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.burger:hover { background: rgba(27,26,31,.75); }
+.menu-scrim { z-index: 30; }
+@media (max-width: 560px) { .lang { right: 70px; } .scroll-cue { left: 16px; transform: none; } .intro-top { padding-top: 64px; } }
+@media (prefers-reduced-motion: reduce) { .mouse i { animation: none !important; opacity: 1; transform: translateY(3px); } .scroll-cue { animation: none !important; } }

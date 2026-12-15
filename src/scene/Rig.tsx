@@ -6,13 +6,15 @@ import { journey, useUi } from '../store/journey'
 import { chapterIndexAt } from '../data/chapters'
 import { envAt } from './env'
 import { stepStance } from './rider/motion'
-import { pointAt, tangentAt, UP, SPEED_SCALE, T_END, tAtZ } from './path'
+import { speedMul, pointAt, tangentAt, UP, SPEED_SCALE, T_END, tAtZ } from './path'
 import { skyUniforms } from './Sky'
 import { facadeUniforms, groundMaterial, SUN_DIR } from './materials'
 import { INTRO } from '../config/intro'
 
 /** Intro blend (1 = opening shot, 0 = ride camera), tweened by GSAP on Start. */
 export const intro = { mix: 1 }
+/** rear-follow camera pulled in so the rider reads ~20 % bigger (PM P1133) */
+const RIDE_ZOOM = 1.2
 
 const V_MAX = 0.05 * SPEED_SCALE // progress/s — constant world speed (~40 units/s) regardless of path length
 const STOP_ZONE = 0.04 // progress distance before the final stop where the bike eases to a halt
@@ -62,7 +64,7 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
       // final stop: speed is capped proportionally to the remaining distance → smooth exponential halt at the portfolio plaza
       const room = Math.max(0, T_END - journey.current)
       if (v > 0) v = Math.min(v, (room * vmax) / STOP_ZONE)
-      let pos = journey.current + v * dt
+      let pos = journey.current + v * speedMul(journey.current) * dt // empty stretches are ridden faster (landmark zones stay at the base pace)
       if (pos <= 0) { pos = 0; if (v < 0) v = 0 } else if (pos >= T_END - 1e-5) { pos = T_END; if (v > 0) v = 0 }
       journey.current = pos; journey.velocity = v
     }
@@ -93,6 +95,7 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
     const orbit = INTRO.side * (Math.PI - (INTRO.frontAngleDeg * Math.PI) / 180) * m
     const idle = !started && !reduced ? Math.sin(performance.now() / 2600) * INTRO.drift : 0 // slow sway on the intro screen
     s.pos.copy(s.st).multiplyScalar(-s.dist).applyAxisAngle(UP, orbit + idle).add(s.p).addScaledVector(UP, s.height)
+    s.pos.sub(s.p).multiplyScalar(1 / (1 + (RIDE_ZOOM - 1) * (1 - m))).add(s.p) // rear-follow: rider ~20 % larger on screen (blends out for the intro face shot)
     s.look.copy(s.p).addScaledVector(s.st, lerp(6.5, INTRO.lookAhead)).addScaledVector(UP, lerp(env.look, INTRO.lookY)) // ride: bike sits below centre
     // intro: shift the subject toward the right third so the title copy on the left never covers the face (wide screens only)
     if (m > 0 && portrait) s.look.y -= 2 * s.dist * Math.tan((s.fov * Math.PI) / 360) * INTRO.portraitLift * m // phones: lift subject above the bottom copy

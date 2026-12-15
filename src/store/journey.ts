@@ -10,6 +10,8 @@ interface UiState {
   chapter: number
   reduced: boolean
   scrolled: boolean
+  menuOpen: boolean
+  setMenuOpen: (v: boolean) => void
   setStarted: (v: boolean) => void
   setReady: () => void
   setChapter: (i: number) => void
@@ -22,6 +24,8 @@ export const useUi = create<UiState>((set) => ({
   chapter: 0,
   reduced: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   scrolled: false,
+  menuOpen: false,
+  setMenuOpen: (menuOpen) => set({ menuOpen }),
   setStarted: (started) => set({ started }),
   setReady: () => set({ ready: true }),
   setChapter: (chapter) => set({ chapter }),

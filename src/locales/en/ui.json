@@ -22,5 +22,7 @@
   "portfolio": "Portfolio",
   "of": "/",
   "explore": "Explore works",
+  "scrollCue": "SCROLL",
+  "scrollCueLabel": "Scroll to ride",
   "hintKeys": "Scroll · ↑ ↓ keys"
 }
