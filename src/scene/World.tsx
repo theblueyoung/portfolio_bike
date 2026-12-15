@@ -117,7 +117,7 @@ function Signs() {
     {CHAPTERS.map((c, i) => {
       const pt = pointAt(c.start + 0.008), tan = tangentAt(c.start + 0.008), r = rightOf(tan)
       return (
-        <group key={c.id} position={[pt.x + r.x * 9.5, 4.4, pt.z + r.z * 9.5]}>
+        <group key={c.id} position={[pt.x + r.x * 15, 4.4, pt.z + r.z * 15]}>
           <Html transform distanceFactor={9} center rotation={[0, yawOf(tan) - 0.5, 0]} pointerEvents="none">
             <div className="sign3d">
               <span className="sign3d-n">{String(i + 1).padStart(2, '0')}</span>

@@ -17,10 +17,10 @@ function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5
 const col = (h: string) => new THREE.Color(h)
 
 // ---------- geometry helpers
-function slope(z0: number, z1: number, y0: number, y1: number, width = 5000) {
+function slope(z0: number, z1: number, y0: number, y1: number, width = 5000, cx = 0) {
   const g = new THREE.BufferGeometry()
-  const hw = width / 2
-  g.setAttribute('position', new THREE.Float32BufferAttribute([-hw, y0, z0, hw, y0, z0, -hw, y1, z1, hw, y1, z1], 3))
+  const hw = width / 2, xa = cx - hw, xb = cx + hw
+  g.setAttribute('position', new THREE.Float32BufferAttribute([xa, y0, z0, xb, y0, z0, xa, y1, z1, xb, y1, z1], 3))
   g.setIndex(z1 < z0 ? [0, 1, 2, 1, 3, 2] : [0, 2, 1, 1, 2, 3]); g.computeVertexNormals(); return g
 }
 
@@ -129,13 +129,15 @@ function Bridge() {
   )
 }
 
+const LAWN_X: [number, number][] = [[-2500, -22], [2, 2500]]
 // ---------- banks, embankments, promenade
 function Banks() {
   const geos = useMemo(() => ({
     south: slope(ZS, ZS - 15, -0.02, WATER_Y),
     north: slope(ZN, ZN + 15, -0.02, WATER_Y),
-    parkS: slope(ZS + 4, ZS + 40, 0.03, 0.03),
-    parkN: slope(ZN - 4, ZN - 40, 0.03, 0.03),
+    // lawns leave a corridor around the road (x in [-22, 2]): they used to sit above the road surface and cover it on the bridge approaches
+    parkS: LAWN_X.map(([a, b]) => slope(ZS + 4, ZS + 40, 0.03, 0.03, b - a, (a + b) / 2)),
+    parkN: LAWN_X.map(([a, b]) => slope(ZN - 4, ZN - 40, 0.03, 0.03, b - a, (a + b) / 2)),
   }), [])
   const stuff = useMemo(() => {
     const r = rng(5), trees: InstItem[] = [], trunks: InstItem[] = [], walk: InstItem[] = [], poles: InstItem[] = []
@@ -171,8 +173,8 @@ function Banks() {
     <>
       <mesh geometry={geos.south} material={mat('#7f9669', { rough: 1 })} receiveShadow />
       <mesh geometry={geos.north} material={mat('#7f9669', { rough: 1 })} receiveShadow />
-      <mesh geometry={geos.parkS} material={lawn} receiveShadow />
-      <mesh geometry={geos.parkN} material={lawn} receiveShadow />
+      {geos.parkS.map((g, i) => <mesh key={'s' + i} geometry={g} material={lawn} receiveShadow />)}
+      {geos.parkN.map((g, i) => <mesh key={'n' + i} geometry={g} material={lawn} receiveShadow />)}
       <Inst list={stuff.walk} geometry={box} material={mat('#ffffff', { rough: 1 })} cast={false} />
       <Inst list={stuff.trunks} geometry={trunk} material={mat('#ffffff')} />
       <Inst list={stuff.trees} geometry={crown} material={mat('#ffffff', { rough: 0.9 })} />
