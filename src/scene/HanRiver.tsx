@@ -143,7 +143,7 @@ function Banks() {
     const r = rng(5), trees: InstItem[] = [], trunks: InstItem[] = [], walk: InstItem[] = [], poles: InstItem[] = []
     const greens = ['#6f9a63', '#7fae6f', '#5d8a58', '#86b074'].map(col)
     for (const [z, side] of [[ZS + 10, 1], [ZN - 10, -1]] as const) {
-      walk.push({ m: xf(0, 0.02, z - side * -2.5, 5000, 0.04, 5), c: col('#d8cfbd') })    // promenade strip
+      for (const [xa, xb] of LAWN_X) walk.push({ m: xf((xa + xb) / 2, 0.02, z - side * -2.5, xb - xa, 0.04, 5), c: col('#d8cfbd') })    // promenade strip, split around the road corridor (it used to cross the carriageway and hide the lane lines)
       for (let x = -520; x < 520; x += 8 + r() * 5) {
         if (Math.abs(x - BX) < 15) continue
         const s = 0.9 + r() * 0.8
