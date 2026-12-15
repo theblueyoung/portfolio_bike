@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { publishedProjects, type Localized } from '../data/projects'
 import { useHash, go, clearHash } from '../hooks/useHash'
@@ -14,7 +14,9 @@ export default function Works() {
   const [cat, setCat] = useState('all')
   const list = useMemo(publishedProjects, [])
   const cats = useMemo(() => [...new Set(list.map((p) => p.category))], [list])
-  if (!hash.startsWith('#works')) return null
+  const open = hash.startsWith('#works')
+  useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === 'Escape' && clearHash(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [open])
+  if (!open) return null
   const id = hash.slice('#works-'.length)
   const project = list.find((p) => p.id === id)
   const L = (p: typeof list[number]): Localized => p.content[lang] ?? p.content.en

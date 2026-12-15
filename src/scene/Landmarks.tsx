@@ -37,6 +37,7 @@ function LmGlb({ path, scale = 1 }: { path: string; scale?: number }) {
   const obj = useMemo(() => { const c = cloneSkinned(scene); c.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true } }); return c }, [scene])
   return <primitive object={obj} scale={scale} />
 }
+for (const c of Object.values(LANDMARKS)) if (c) useGLTF.preload(import.meta.env.BASE_URL + c.path) // start fetching all landmark GLBs at load
 function Slot({ k, children }: { k: keyof typeof LANDMARKS; children: ReactNode }) {
   const cfg = LANDMARKS[k]
   if (!cfg) return <>{children}</>

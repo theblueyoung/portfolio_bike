@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useHash, clearHash, go } from '../hooks/useHash'
 
@@ -15,6 +16,8 @@ export default function Sections() {
   const hash = useHash()
   const { t } = useTranslation(['content', 'ui'])
   const id = hash.slice(1) as Id
+  const open = SECTION_IDS.includes(id)
+  useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === 'Escape' && clearHash(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [open])
   if (!SECTION_IDS.includes(id)) return null
   const arr = <T,>(k: string) => (t(`content:${id}.${k}`, { returnObjects: true }) as unknown as T[]) ?? []
   return (

@@ -119,3 +119,6 @@ html[lang='ko'] .intro p { max-width: 24ch; }
 .link { font-weight: 600; font-size: 15px; padding: 8px 2px; border-bottom: 1px solid rgba(27,26,31,.4); pointer-events: auto; } .link:hover { border-color: var(--accent); color: var(--accent); }
 .intro-foot { align-self: flex-end; opacity: .55; pointer-events: none; }
 @media (max-width: 720px) { .intro { padding: 20px 20px 28px; } .intro-top { padding-top: 56px; } .intro-foot { display: none; } .intro-copy { gap: 14px; } }
+
+/* keyboard focus: visible ring on every interactive control */
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #e94b6e; outline-offset: 3px; }

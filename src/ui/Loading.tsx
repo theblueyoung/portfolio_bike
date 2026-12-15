@@ -12,7 +12,7 @@ export default function Loading() {
   if (gone) return null
   const pct = ready ? 100 : Math.max(8, Math.round(progress))
   return (
-    <div className={ready ? 'loading done' : 'loading'}>
+    <div className={ready ? 'loading done' : 'loading'} role="status" aria-live="polite">
       <span>{t('loading')} {pct}%</span>
       <div className="lbar"><div style={{ width: `${pct}%` }} /></div>
     </div>
