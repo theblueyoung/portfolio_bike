@@ -72,3 +72,4 @@ verdict: revise
 | itaewon_shop | 576 | 38KB | 1 |
 - 10:00 감독 점검: Local·Cloud OK. Cloud ccaf961 검증(빌드 성공, 모델 검사 통과, 후방 카메라 정상). 개발 모드의 React unmount 오류를 Cloud에 전달.
 - 캐릭터 14차는 PM CX24L approve-for-user, 사용자 승인 대기.
+- 10:25 감독 점검: Local·Cloud OK, c27820f 빌드 성공(5fd8318의 React 오류 수정은 실행 확인 전). 사용자 피드백으로 15차 반려, 16차 작업 시작.
