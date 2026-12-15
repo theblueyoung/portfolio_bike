@@ -6,6 +6,7 @@ import { MODELS } from '../../config/models'
 import { pointAt, tangentAt, yawOf } from '../path'
 import PlaceholderBike from './PlaceholderBike'
 import PlaceholderCharacter from './PlaceholderCharacter'
+import { lean } from './motion'
 import { GlbBike, GlbCharacter, Safe, preloadModels } from './Glb'
 
 preloadModels() // start fetching configured GLBs immediately (no-op while MODELS are null)
@@ -21,6 +22,7 @@ export default function Rider() {
     pointAt(journey.current, v.current.p); tangentAt(journey.current, v.current.t)
     root.current.position.copy(v.current.p)
     root.current.rotation.y = yawOf(v.current.t)
+    root.current.rotation.z = lean() // stopped stance: lean about the ground contact (0 while riding / on the intro shot)
   })
   return (
     <group ref={root}>

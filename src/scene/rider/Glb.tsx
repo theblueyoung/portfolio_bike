@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { crankAngle, wheelAngle } from './motion'
+import { crankAngle, restBlend, wheelAngle } from './motion'
 
 import { MODELS } from '../../config/models'
 
@@ -33,6 +33,8 @@ export function GlbBike({ path }: { path: string }) {
  * Falls back to the first clip only if there is no clip named `Pedal`.
  */
 export const PEDAL_CLIP = 'Pedal'
+/** Optional clip `Stop`: one pose (waiting, one foot down). Cross-faded against `Pedal` by the stance blend; without it the legs just keep scrubbing `Pedal`. */
+export const STOP_CLIP = 'Stop'
 export function pickPedalClip(clips: THREE.AnimationClip[]) { return clips.find((c) => c.name === PEDAL_CLIP) ?? clips[0] }
 
 export function GlbCharacter({ path }: { path: string }) {
@@ -44,13 +46,15 @@ export function GlbCharacter({ path }: { path: string }) {
   // first render, which left the clip bound to nothing (the legs never moved from the bind pose).
   const mixer = useMemo(() => new THREE.AnimationMixer(obj), [obj])
   const action = useMemo(() => (clip ? mixer.clipAction(clip) : undefined), [mixer, clip])
+  const stopAction = useMemo(() => { const c = animations.find((a) => a.name === STOP_CLIP); return c && c !== clip ? mixer.clipAction(c) : undefined }, [mixer, animations, clip])
   const pose = () => {
     if (!action || !clip) return
     action.time = THREE.MathUtils.euclideanModulo(-crankAngle() / (Math.PI * 2), 1) * clip.duration
+    if (stopAction) { const w = restBlend(); action.setEffectiveWeight(1 - w); stopAction.setEffectiveWeight(w); stopAction.time = 0 }
     mixer.update(0) // scrubbed by distance, never by wall-clock time
   }
   // initial pose before the first rendered frame (the intro shot shows the legs at crank angle 0, not the bind pose)
-  useLayoutEffect(() => { if (!action) return; action.play(); action.paused = true; pose(); return () => { mixer.stopAllAction(); mixer.uncacheRoot(obj) } }, [action]) // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (!action) return; action.play(); action.paused = true; if (stopAction) { stopAction.play(); stopAction.paused = true } pose(); return () => { mixer.stopAllAction(); mixer.uncacheRoot(obj) } }, [action]) // eslint-disable-line react-hooks/exhaustive-deps
   useFrame(pose) // priority 0: must run after Rig (-1), which advances journey.current
   return <primitive object={obj} />
 }

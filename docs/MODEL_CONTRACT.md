@@ -29,3 +29,11 @@
 
 ### Namsan 배치 (PM 승인 2026-12-15)
 GLB 원본은 236m 실척 유지, **씬 scale 0.45**(타워 약 106m)와 `NAMSAN.hillY = 34`(언덕 꼭대기 슬롯 원점) 사용. 배치: Perspective 진입 지점 기준 좌 28°, 540m. **다른 랜드마크에 일괄 적용 금지**(랜드마크별 개별 결정).
+
+## 정지 자세 (Stop clip · LEAN · 크랭크) — Cloud 구현, 2026-12-15
+(`docs/ASSET_PIPELINE.md` §3 는 Local 소유 문서이므로 Local 이 아래 값을 그쪽에 반영해 주세요.)
+- 페달 속도: `crankAngle = -travelled * 0.15 + crankOffset` (최대 속도 ≈40 u/s 에서 약 1회전/초). 바퀴는 기하 비율 그대로.
+- 정지 진입: |v| < 3 % vmax 가 0.25 s 지속 → 진입(블렌드 0.6 s), 입력 있거나 |v| > 5 % → 해제(0.3 s, smoothstep). Reduced Motion 은 즉시. 인트로(intro.mix ≥ .02 / 시작 전)에서는 적용 안 함.
+- 정지 크랭크 각도: **+π/4** (오른 페달 앞·위). `crankOffset` 이 최단 경로로 수렴하고 해제해도 유지되어 재출발이 튀지 않음(시각 각도 = 거리 각도 + offset).
+- LEAN: 라이더 루트 `rotation.z = +LEAN × blend`, 초기 **10°** (`STANCE.LEAN`, `src/scene/rider/motion.ts` 상수 — 확정 시 이 값만 교체). 지면 접점 기준, 진행 방향 왼쪽.
+- 캐릭터 GLB 클립 `Stop`(자세 1개, time 0 고정): `Pedal` 과 가중치 (1-blend)/blend 로 crossfade. `Stop` 이 없으면 `Pedal` 스크럽만 계속(기울기·크랭크 이동은 그대로 적용).

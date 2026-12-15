@@ -5,6 +5,7 @@ import gsap from 'gsap'
 import { journey, useUi } from '../store/journey'
 import { chapterIndexAt } from '../data/chapters'
 import { envAt } from './env'
+import { stepStance } from './rider/motion'
 import { pointAt, tangentAt, UP, SPEED_SCALE, T_END, tAtZ } from './path'
 import { skyUniforms } from './Sky'
 import { facadeUniforms, groundMaterial, SUN_DIR } from './materials'
@@ -66,6 +67,8 @@ export default function Rig({ sun }: { sun: React.RefObject<THREE.DirectionalLig
       journey.current = pos; journey.velocity = v
     }
     if (!journey.fast) journey.target = journey.current
+
+    stepStance(dt, vmax, started && intro.mix < 0.02, reduced)
 
     // ---------- camera
     const tt = journey.current
