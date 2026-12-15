@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import * as THREE from 'three'
 import { Html } from '@react-three/drei'
 import { useTranslation } from 'react-i18next'
@@ -113,6 +113,11 @@ function build() {
 
 function Signs() {
   const { t } = useTranslation('chapters')
+  // mount the drei <Html> roots one tick after commit: creating/unmounting their React roots during the (StrictMode) render phase logged
+  // "Attempted to synchronously unmount a root while React was already rendering" in dev.
+  const [on, setOn] = useState(false)
+  useEffect(() => { const id = setTimeout(() => setOn(true), 0); return () => clearTimeout(id) }, [])
+  if (!on) return null
   return <>
     {CHAPTERS.map((c, i) => {
       const pt = pointAt(c.start + 0.008), tan = tangentAt(c.start + 0.008), r = rightOf(tan)
