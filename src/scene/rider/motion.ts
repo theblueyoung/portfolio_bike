@@ -44,7 +44,8 @@ export function stepStance(dt: number, vmax: number, active: boolean, reduced: b
   }
   if (st.resting) { // glide the visible crank to the rest angle along the shortest way; leaving keeps the offset, so restart is continuous
     const err = wrapPi(STANCE.CRANK_REST - crankAngle())
-    st.crankOffset += reduced ? err : err * (1 - Math.exp(-6 * dt))
+    const step = err * (1 - Math.exp(-6 * dt)), cap = 5 * dt // never faster than a brisk pedalling rate (≈ top-speed crank rate is 6 rad/s)
+    st.crankOffset += reduced ? err : Math.max(-cap, Math.min(cap, step))
   }
 }
 

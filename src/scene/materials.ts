@@ -54,8 +54,8 @@ export function makeFacadeMaterial() {
             float saa_ = smoothstep(0.25, 0.7, fwidth(us_));
             float glaze_ = step(0.08, sx_) * step(sx_, 0.92) * step(0.1, sy_) * step(sy_, 0.6);
             float door_ = step(0.55, sh_) * step(0.38, sx_) * step(sx_, 0.62) * step(sy_, 0.6);
-            float awn_ = step(0.64, sy_) * step(sy_, 0.84);
-            float stripe_ = step(0.5, fract(us_ * 3.0));
+            float awn_ = step(0.64, sy_) * step(sy_, 0.84) * step(0.3, hash21(sc_ + 3.1));   // ~30 % of shopfronts have no awning
+            float stripe_ = step(0.5, fract(us_ * (2.0 + floor(sh_ * 3.0))));
             vec3 awc_ = sh_ < 0.25 ? vec3(0.78, 0.25, 0.22) : (sh_ < 0.5 ? vec3(0.18, 0.45, 0.42) : (sh_ < 0.75 ? vec3(0.9, 0.65, 0.2) : vec3(0.3, 0.3, 0.5)));
             vec3 shop_ = diffuseColor.rgb;
             shop_ = mix(shop_, vec3(0.13, 0.17, 0.21), glaze_ * 0.9);

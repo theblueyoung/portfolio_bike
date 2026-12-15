@@ -79,12 +79,18 @@ const Arch = ({ r = 7.5, tube = 0.35, c = '#e8eef2' }: { r?: number; tube?: numb
 /** One shop unit. Units are placed individually along the path (see Landmarks) so the row follows the road's curve instead of cutting across it. */
 const Shop = ({ i }: { i: number }) => {
   const colors = ['#e86f5a', '#f2b84b', '#5aa9a3', '#8e6fc0', '#f2e2c4']
-  const c = colors[i % colors.length]
+  const bodies = ['#efe4d0', '#d9c3a5', '#e3c8b8', '#c9d3cb', '#e8d9a8']
+  const c = colors[i % colors.length], body = bodies[(i * 2 + 1) % bodies.length]
+  const h = 3.8 + (i % 3) * 1.6, d = 4.2 + (i % 2) * 1.4
+  const awning = i % 3 !== 2 // not every shop has one: the row must not read as repeated tiles
   return (
     <>
-      <Box p={[0, 2, 0]} s={[4, 4, 4.6]} c="#efe4d0" />
-      <Box p={[-2.5, 3.2, 0]} s={[1.8, 0.18, 4.6]} c={c} r={[0, 0, 0.35]} />
-      <Box p={[-2.05, 4.6, 0]} s={[0.1, 1.2, 3.4]} c={c} e={c} />
+      <Box p={[0, h / 2, 0]} s={[4 + (i % 2) * 0.8, h, d]} c={body} />
+      <Box p={[0, h + 0.15, 0]} s={[4.4 + (i % 2) * 0.8, 0.3, d + 0.3]} c="#9d8f7c" />                       {/* roof cap */}
+      <Box p={[-2.05 - (i % 2) * 0.4, 1.3, 0]} s={[0.1, 1.7, d - 1]} c="#26323b" />                           {/* shop window */}
+      {h > 5 && [-1, 1].map((k) => <Box key={k} p={[-2.05 - (i % 2) * 0.4, h - 1.1, k * (d / 4)]} s={[0.1, 1.2, 1.2]} c="#33414c" />)} {/* upper windows */}
+      {awning && <Box p={[-2.6, 2.7, 0]} s={[1.6, 0.16, d - 0.4]} c={c} r={[0, 0, 0.3]} />}
+      <Box p={[-2.05 - (i % 2) * 0.4, h - 0.5 - (i % 3) * 0.3, 0]} s={[0.1, 0.7, d * 0.6]} c={c} e={c} />   {/* sign band */}
     </>
   )
 }
