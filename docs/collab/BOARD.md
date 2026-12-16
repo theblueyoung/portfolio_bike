@@ -179,3 +179,5 @@ verdict: revise
   · 참고: 17:30경 SydneyFilm.tsx가 다른 편집자(PM CLI)에 의해 바뀌는 중 일시적 'palm is not a function' 오류 1회, 다음 실행에서 해소.
 - Cloud PM-1721 완료 보고(17:35): 메뉴 Tab 순환·닫을 때 포커스 복귀, 섹션/Works 다이얼로그 포커스 트랩, EN/KR 토글이 오버레이에 가리던 문제 수정, i18n 하드코딩 aria 검사 추가, 모바일 360/390·1280 회귀 0, grain/노면 피팅 성능 개선. 로컬 커밋 d8de3b8·3ee5037(미push, 총 26개). 5187 반영 대상: Chrome.tsx, Sections.tsx, Works.tsx, styles.css, hooks/useDialogFocus.ts — 5187 src 쓰기는 PM CLI 전담이라 Local은 반영하지 않음.
 - WATCH(17:35): local 70m(마지막 push 0d20e26, PM-1710 push 금지 지시로 이후 커밋 보류), cloud STALE 368m은 push 차단 때문 — Cloud는 방금 PM-1721 완료 보고(로컬 커밋 26개)로 활동 중이라 재개 메시지 생략. PM idle. Local 다음: v41 손·신발·옷 디테일과 리깅 결함 실측(Blender, 비공개, 5187 src 미수정).
+- WATCH(17:57): local OK 21m, cloud STALE 390m(push 차단 때문, PM-1721 완료 보고로 활동 확인 → 재개 메시지 생략), PM idle.
+- RIG-AUDIT41(17:57) Local: 페달 한 바퀴 30프레임 접촉 검사(audit.py, 비공개 모델은 로컬 수치만). v41 = v40과 같음(주머니 수정은 이 항목에 영향 없음). 신발-페달 0~-4mm(밑창이 살짝 눌린 정상 범위), 안장·프레임·크랭크·핸들·바퀴·가방 관통 0. 남은 것: ① 손가락이 그립 안쪽으로 최대 15~17mm 들어감(그립에 가려 후방 카메라에선 안 보임) ② 티셔츠·니트 밑단과 반바지 허리 겹침(겹쳐 입은 옷 안쪽이라 안 보임) ③ 가방끈-니트 8면 겹침. ①은 오너 v41 피드백 후 손 포즈 조정 때 같이 처리.
