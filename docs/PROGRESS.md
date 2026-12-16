@@ -85,3 +85,10 @@
 
 ### 12/15 저녁 — P1133 (Cloud)
 - 상단 중앙 SCROLL 안내 + 우상단 햄버거(인트로부터 상시), 스크롤/키/스와이프로 인트로 시작, 카메라 1.2배 근접, 주행 페이스 프로필(`path.ts speedMul`, KEEP ×1.3 / 빈 구간 ×2.6 ≈ −32 % 시간·입력). 상세: docs/collab/msgs/20261215-1900_cloud_to_pm_p1133.md
+
+## 12/15 밤 ~ 12/16 (Cloud)
+- RIVER1149 (21d3102): 한강 수면 한 방향 연속 흐름, 글린트 깜박임 제거, 정차 중에도 흐름, Reduced Motion 정적, low 1층 유지. 360° 정차 확인(1ea5f72).
+- ART1153(노면 질감)은 REAL1419 지시로 폐기.
+- REAL1428 `src/scene/StreetSigns.tsx` (2faa2c6), REAL1433 `src/scene/StreetFurniture.tsx` (0e8f704): 독립 모듈, 앱 미연결. Local 5187에서 통합 검증(겹침 0, 60fps).
+- 7챕터 개발본·WalkMount는 Local 담당(5187, 미push). 이 브랜치는 9챕터 그대로, 버그 수정만.
+- 미리보기 아티팩트 재게시(버전 1797388004-b0f3, RIVER1149 반영, GLB 랜드마크는 호스트 제약으로 플레이스홀더).
