@@ -201,3 +201,4 @@ verdict: revise
 - PM-FACE-2204 결과(22:06) Local: 아래 눈꺼풀을 홍채 하단에 닿는 얕은 호로(텍셀 3D 위치 기준, 흰자 613 텍셀→피부, 0.6mm 속눈썹 그늘), 정면·45도 확인, 이전 버전 백업 보존. GLB 2491272 bytes, 웹 60fps·콘솔 0·verify True. 다음: 입꼬리-중앙 입술선 연결 곡선.
 - CHAR-V42 입술선(22:10) Local: 입꼬리까지 이어지는 가는 입술선 한 줄, UV 섬 경계의 밝은 줄 감소. GLB 2491368 bytes, 웹 60fps·콘솔 0·verify True. 남은 것(형상): 입꼬리 각짐, 안경테 두께.
 - PM-FOG-E Cloud 보고(22:11): FogExp2(2.08×fogK/fogFar, 챕터 보간; ambition·identity 0.85, beyond 0.75) + hemi 0.6, 9챕터 전후 비교 — 원경 대비 −4~−15%, 근경 그림자 p10/p90 소폭 진해짐, SwiftShader 프레임 차이 없음(실 GPU는 Local 확인 필요). Reduced Motion: 관성 활주 제거(입력 거리만큼 감속 도착), 인트로 후 카메라 drift 즉시 스냅, OS 설정 실시간 반영, test-reduced-motion 9/9. 커밋 d27dc14 미push(누적 29). 5187 반영 대상: Scene.tsx·Rig.tsx·env.ts·chapters.ts·journey.ts — Cloud 커밋을 받을 수 있을 때 반영.
+- WATCH(22:28): local OK, cloud STALE 660m(push 차단, PM-FOG-E 완료 보고) → 다음 Cloud 항목 PM-SYNC-F(미push 변경을 파일별 diff로 메시지 전달 → Local이 5187 반영) 지시. 5187 프레임 재측정 중앙값 16.6·p95 18.2ms(직전 36ms는 일시적), 콘솔 0.
